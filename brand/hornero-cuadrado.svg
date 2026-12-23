@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" role="img" aria-label="Hornero">
+  <clipPath id="r"><rect width="1254" height="1254"/></clipPath>
+  <g clip-path="url(#r)">
+    <path fill="#FEE504" d="M0 0h1254v1254H0z"/>
+    <path d="M0 610C90 550 130 470 175 365 245 195 390 105 550 105c115 0 210 55 285 123 30 29 58 44 90 49 135 16 245 48 258 98 1 4-1 5-4 4-99-20-229-21-311 19-68 34-106 102-106 167 0 47 23 80 50 123 53 77 85 162 85 262 0 110-32 210-82 304H0z"/>
+  </g>
+</svg>
