@@ -1,11 +1,14 @@
 package bootstrap
 
 import (
+	"time"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/sqlite"
+	"go.laravel.com/httpclient"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
@@ -38,6 +41,10 @@ func Options() laravel.Options {
 			})
 		},
 		Views: resources.Views,
+
+		HTTP: func(client *httpclient.Client) *httpclient.Client {
+			return client.Timeout(10 * time.Second).TotalTimeout(10 * time.Second)
+		},
 
 		Drivers:    []db.Driver{sqlite.Driver},
 		Migrations: migrations.All,
