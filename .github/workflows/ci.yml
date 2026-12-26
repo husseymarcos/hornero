@@ -1,0 +1,70 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    checks:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-go@v7
+              with:
+                  go-version-file: go.mod
+                  cache: true
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Preparar entorno
+              run: |
+                  cp .env.example .env
+                  go run . key:generate
+
+            - name: Formato Go
+              run: |
+                  unformatted="$(gofmt -l .)"
+                  if [ -n "$unformatted" ]; then
+                    echo "Archivos sin gofmt:"
+                    echo "$unformatted"
+                    gofmt -d $unformatted
+                    exit 1
+                  fi
+
+            - name: Vet Go
+              run: go vet ./...
+
+            - name: Tests Go
+              run: go test ./...
+
+            - name: Instalar dependencias
+              run: npm ci
+
+            - name: Tipos
+              run: npm run types:check
+
+            - name: Lint y formato
+              run: npm run check
+
+            - name: Tests de frontend
+              run: npm test
+
+            - name: Build
+              run: npm run build
+
+            - name: Migraciones SQLite
+              run: go run . migrate --force
+
+            - name: Instalar Chromium
+              run: npx playwright install --with-deps chromium
+
+            - name: Playwright
+              run: npm run test:e2e
