@@ -11,7 +11,7 @@
 
 ---
 
-> **En construcción.** Todavía no hay código para instalar. La especificación y las tareas están en los [issues](https://github.com/husseymarcos/hornero/issues).
+> **En desarrollo.** La base ya arranca con Laravel for Go, SQLite, frontend Inertia y CI. La especificación y las tareas pendientes están en los [issues](https://github.com/husseymarcos/hornero/issues).
 
 ## ¿Por qué Hornero?
 
@@ -41,6 +41,26 @@ El hornero construye su casa de barro. Este cuida los gastos de la tuya.
 ## Aviso
 
 Los montos son estimaciones y no son asesoramiento impositivo. Las alícuotas cambian: compará con tu resumen y corregilas en Ajustes.
+
+## Probarla en local
+
+Requisitos: Go 1.27 o posterior, Node.js 22 y Git. La CLI de Laravel (`laravel`) es opcional; sin ella se usa `go run .`.
+
+```sh
+cp .env.example .env
+chmod 600 .env
+go run . key:generate
+npm ci
+npm run build
+go run . migrate
+go run .
+```
+
+Abrí <http://127.0.0.1:8000>; `GET /up` responde 200. La base SQLite queda en `storage/database.sqlite`.
+
+- Para reiniciar la base: borrá `storage/database.sqlite*` y corré `go run . migrate`.
+- Con la CLI instalada, `laravel dev` levanta la app, el worker y Vite con recarga en caliente.
+- Verificación: `go test ./...`, `go vet ./...`, `npm run types:check`, `npm run check`, `npm test`, `npm run build` y `npm run test:e2e` (requiere `npx playwright install chromium` una vez). Los comandos exactos están en [`AGENTS.md`](AGENTS.md).
 
 ## Documentación
 
