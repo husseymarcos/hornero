@@ -70,6 +70,7 @@ Para crear tu acceso, corré `go run . owner:invite` y abrí el enlace que impri
 ## Documentación
 
 - [`AGENTS.md`](AGENTS.md): reglas para trabajar en el código.
+- [`docs/COPIAS.md`](docs/COPIAS.md): cómo exportar y restaurar tus datos, y cómo hacer copias de la base.
 - [Issues](https://github.com/husseymarcos/hornero/issues): especificación completa y tareas, en orden.
 
 ## Licencia

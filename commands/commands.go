@@ -7,4 +7,5 @@ var All = []laravel.Command{
 	&RefreshRates{},
 	&OwnerInvite{},
 	&PersistCharges{},
+	&ImportData{},
 }
