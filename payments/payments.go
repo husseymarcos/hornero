@@ -38,6 +38,8 @@ func Create(ctx context.Context, input New) (*models.Payment, error) {
 		ShareDenominator:  input.ShareDenominator,
 		AcceptsGlobalCard: input.AcceptsGlobalCard,
 		GlobalChargesIVA:  input.GlobalChargesIVA,
+		NotifyMode:        input.NotifyMode,
+		NotifyDays:        input.NotifyDays,
 		Status:            models.PaymentStatusActive,
 	}
 	if err := model.Create(ctx, &payment); err != nil {
@@ -66,6 +68,8 @@ func Update(ctx context.Context, payment *models.Payment, input New) error {
 		"share_denominator":   input.ShareDenominator,
 		"accepts_global_card": input.AcceptsGlobalCard,
 		"global_charges_iva":  input.GlobalChargesIVA,
+		"notify_mode":         input.NotifyMode,
+		"notify_days":         input.NotifyDays,
 	})
 }
 
@@ -182,6 +186,12 @@ func normalize(input *New) {
 	}
 	if input.ShareNumerator == 0 {
 		input.ShareNumerator = 1
+	}
+	if input.NotifyMode == "" {
+		input.NotifyMode = models.NotifyModeDefault
+	}
+	if input.NotifyMode != models.NotifyModeCustom {
+		input.NotifyDays = nil
 	}
 }
 

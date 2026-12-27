@@ -77,10 +77,25 @@ func importJSON(ctx context.Context, raw []byte) (Stats, error) {
 			return err
 		}
 		now := date.Now(txCtx).UTC()
+		notifyDays := models.DefaultNotifyDays
+		if doc.Settings.NotifyDays != nil {
+			notifyDays = *doc.Settings.NotifyDays
+		}
+		notifyHour := models.DefaultNotifyHour
+		if doc.Settings.NotifyHour != nil {
+			notifyHour = *doc.Settings.NotifyHour
+		}
+		notifyMinute := models.DefaultNotifyMinute
+		if doc.Settings.NotifyMinute != nil {
+			notifyMinute = *doc.Settings.NotifyMinute
+		}
 		if err := db.Table("settings").Insert(txCtx, db.Values{
 			"iva_bps":       doc.Settings.IVABps,
 			"iibb_bps":      doc.Settings.IIBBBps,
 			"ganancias_bps": doc.Settings.GananciasBps,
+			"notify_days":   notifyDays,
+			"notify_hour":   notifyHour,
+			"notify_minute": notifyMinute,
 			"created_at":    now,
 			"updated_at":    now,
 		}); err != nil {
@@ -187,6 +202,28 @@ func validateSettings(settings Settings) error {
 			return fmt.Errorf("%s fuera de rango: %d", field.name, field.value)
 		}
 	}
+	if settings.NotifyDays != nil && (*settings.NotifyDays < 0 || *settings.NotifyDays > models.MaxNotifyDays) {
+		return fmt.Errorf("notify_days fuera de rango: %d", *settings.NotifyDays)
+	}
+	if settings.NotifyHour != nil && (*settings.NotifyHour < 0 || *settings.NotifyHour > 23) {
+		return fmt.Errorf("notify_hour fuera de rango: %d", *settings.NotifyHour)
+	}
+	if settings.NotifyMinute != nil && (*settings.NotifyMinute < 0 || *settings.NotifyMinute > 59) {
+		return fmt.Errorf("notify_minute fuera de rango: %d", *settings.NotifyMinute)
+	}
+	if settings.NotifyHour != nil || settings.NotifyMinute != nil {
+		hour := models.DefaultNotifyHour
+		if settings.NotifyHour != nil {
+			hour = *settings.NotifyHour
+		}
+		minute := models.DefaultNotifyMinute
+		if settings.NotifyMinute != nil {
+			minute = *settings.NotifyMinute
+		}
+		if hour*60+minute > models.MaxNotifyTimeMinute {
+			return fmt.Errorf("hora de aviso fuera de rango")
+		}
+	}
 
 	return nil
 }
@@ -265,6 +302,19 @@ func validatePayments(list []Payment, methods map[int64]bool) (map[int64]bool, e
 		}
 		if err := validateShare(payment.ShareNumerator, payment.ShareDenominator); err != nil {
 			return nil, fmt.Errorf("%s: %w", where, err)
+		}
+		if payment.NotifyMode != "" &&
+			payment.NotifyMode != models.NotifyModeDefault &&
+			payment.NotifyMode != models.NotifyModeCustom &&
+			payment.NotifyMode != models.NotifyModeNone {
+			return nil, fmt.Errorf("%s: modo de aviso desconocido %q", where, payment.NotifyMode)
+		}
+		if payment.NotifyMode == models.NotifyModeCustom {
+			if payment.NotifyDays == nil || *payment.NotifyDays < 0 || *payment.NotifyDays > models.MaxNotifyDays {
+				return nil, fmt.Errorf("%s: días de aviso inválidos", where)
+			}
+		} else if payment.NotifyDays != nil {
+			return nil, fmt.Errorf("%s: días de aviso inesperados", where)
 		}
 		if payment.Status != models.PaymentStatusActive &&
 			payment.Status != models.PaymentStatusPaused &&
@@ -462,6 +512,10 @@ func paymentMethodRows(methods []PaymentMethod) []db.Values {
 func paymentRows(list []Payment) []db.Values {
 	rows := make([]db.Values, 0, len(list))
 	for _, payment := range list {
+		notifyMode := payment.NotifyMode
+		if notifyMode == "" {
+			notifyMode = models.NotifyModeDefault
+		}
 		rows = append(rows, db.Values{
 			"id":                  payment.ID,
 			"name":                payment.Name,
@@ -478,6 +532,8 @@ func paymentRows(list []Payment) []db.Values {
 			"share_denominator":   payment.ShareDenominator,
 			"accepts_global_card": payment.AcceptsGlobalCard,
 			"global_charges_iva":  payment.GlobalChargesIVA,
+			"notify_mode":         notifyMode,
+			"notify_days":         nullableInt64Value(payment.NotifyDays),
 			"status":              payment.Status,
 			"paused_at":           nullableTimeValue(payment.PausedAt),
 			"ended_at":            nullableTimeValue(payment.EndedAt),

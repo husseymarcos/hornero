@@ -31,6 +31,8 @@ type paymentForm struct {
 	ShareNumerator    string `json:"propias"`
 	AcceptsGlobalCard bool   `json:"acepta_tarjeta_global"`
 	GlobalChargesIVA  bool   `json:"cobra_iva_tarjeta_global"`
+	NotifyMode        string `json:"aviso"`
+	NotifyDays        string `json:"dias_aviso"`
 }
 
 type paymentItem struct {
@@ -286,6 +288,13 @@ func formOf(payment models.Payment) paymentForm {
 		ShareNumerator:    strconv.FormatInt(payment.ShareNumerator, 10),
 		AcceptsGlobalCard: payment.AcceptsGlobalCard,
 		GlobalChargesIVA:  payment.GlobalChargesIVA,
+		NotifyMode:        payment.NotifyMode,
+	}
+	if form.NotifyMode == "" {
+		form.NotifyMode = models.NotifyModeDefault
+	}
+	if payment.NotifyDays != nil {
+		form.NotifyDays = strconv.FormatInt(*payment.NotifyDays, 10)
 	}
 	if payment.PaymentMethodID != nil {
 		form.PaymentMethod = strconv.FormatInt(*payment.PaymentMethodID, 10)

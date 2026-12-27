@@ -7,8 +7,10 @@ import (
 
 	"app/access"
 	"app/models"
+	"app/notifications"
 	"app/paymentmethods"
 	"app/payments"
+	"app/services"
 	"app/taxes"
 )
 
@@ -44,15 +46,27 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	prefs, err := notifications.LoadPreferences(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	subscriptions, err := notifications.ListSubscriptions(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	recoveryCode, _ := r.Session().Pull[string]("recovery_code")
 	defaults := taxes.Defaults()
 	props := inertia.Props{
-		"passkeys":        passkeys,
-		"hasRecoveryCode": owner.RecoveryCodeHash != nil && *owner.RecoveryCodeHash != "",
-		"taxes":           formattedRates(rates.IVA, rates.IIBB, rates.Ganancias),
-		"taxDefaults":     formattedRates(defaults.IVA, defaults.IIBB, defaults.Ganancias),
-		"paymentMethods":  methods,
-		"percepciones":    perceptions,
+		"passkeys":          passkeys,
+		"hasRecoveryCode":   owner.RecoveryCodeHash != nil && *owner.RecoveryCodeHash != "",
+		"taxes":             formattedRates(rates.IVA, rates.IIBB, rates.Ganancias),
+		"taxDefaults":       formattedRates(defaults.IVA, defaults.IIBB, defaults.Ganancias),
+		"paymentMethods":    methods,
+		"percepciones":      perceptions,
+		"notifyDays":        prefs.Days,
+		"notifyTime":        prefs.TimeString(),
+		"pushSubscriptions": subscriptions,
+		"vapidPublicKey":    services.From(r).VAPIDPublicKey,
 	}
 	if recoveryCode != "" {
 		props["recoveryCode"] = recoveryCode

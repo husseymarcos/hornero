@@ -9,6 +9,8 @@ import Select from '../components/Select';
 import AppLayout from '../layouts/AppLayout';
 import { clearOfflineCopies, shouldShowIosInstallHelp, useOffline } from '../offline';
 import { createPasskey, deletePasskey, errorMessage } from '../passkeys';
+import { activatePush, deletePushSubscription, iosPushHelp, pushSupported, sendTestPush } from '../push';
+import type { PushSubscriptionView } from '../push';
 
 interface Passkey {
     id: number;
@@ -60,6 +62,10 @@ interface Props {
     taxDefaults?: TaxRates;
     paymentMethods?: PaymentMethod[];
     percepciones?: PerceptionYear[];
+    notifyDays?: number;
+    notifyTime?: string;
+    pushSubscriptions?: PushSubscriptionView[];
+    vapidPublicKey?: string;
 }
 
 function formatDate(value: string) {
@@ -118,6 +124,10 @@ export default function Settings({
     taxDefaults = defaultTaxes,
     paymentMethods = [],
     percepciones = [],
+    notifyDays = 3,
+    notifyTime = '09:00',
+    pushSubscriptions = [],
+    vapidPublicKey = '',
 }: Props) {
     const [passkeyName, setPasskeyName] = useState('');
     const [error, setError] = useState('');
@@ -126,8 +136,19 @@ export default function Settings({
     const [confirmingReset, setConfirmingReset] = useState(false);
     const [resetting, setResetting] = useState(false);
     const [archivingId, setArchivingId] = useState<number | null>(null);
+    const [pushBusy, setPushBusy] = useState<'activate' | 'test' | null>(null);
+    const [removingPushId, setRemovingPushId] = useState<number | null>(null);
+    const [pushError, setPushError] = useState('');
+    const [pushNotice, setPushNotice] = useState('');
     const { offline } = useOffline();
     const showInstallHelp = shouldShowIosInstallHelp();
+    const showIosPushHelp = iosPushHelp();
+    const supportsPush = pushSupported();
+
+    const notifyForm = useForm({
+        dias: String(notifyDays),
+        hora: notifyTime,
+    });
 
     const taxForm = useForm<TaxRates>({
         iva: taxes.iva,
@@ -251,6 +272,71 @@ export default function Settings({
                 onFinish: () => setArchivingId(null),
             },
         );
+    }
+
+    function handleSaveNotifications(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (offline) {
+            return;
+        }
+        notifyForm.put('/ajustes/avisos', { preserveScroll: true });
+    }
+
+    async function handleActivatePush() {
+        if (offline) {
+            return;
+        }
+        setPushBusy('activate');
+        setPushError('');
+        setPushNotice('');
+        try {
+            if (!supportsPush) {
+                throw new Error(showIosPushHelp ?? 'Este navegador no permite avisos.');
+            }
+            await activatePush(vapidPublicKey);
+            setPushNotice('Avisos activados en este dispositivo.');
+            router.reload();
+        } catch (caught) {
+            setPushError(errorMessage(caught));
+        } finally {
+            setPushBusy(null);
+        }
+    }
+
+    async function handleSendTestPush() {
+        if (offline) {
+            return;
+        }
+        setPushBusy('test');
+        setPushError('');
+        setPushNotice('');
+        try {
+            await sendTestPush();
+            setPushNotice('Prueba enviada.');
+            router.reload();
+        } catch (caught) {
+            setPushError(errorMessage(caught));
+        } finally {
+            setPushBusy(null);
+        }
+    }
+
+    async function handleRemovePush(id: number) {
+        if (offline) {
+            return;
+        }
+        setRemovingPushId(id);
+        setPushError('');
+        setPushNotice('');
+        try {
+            await deletePushSubscription(id);
+            setPushNotice('Dispositivo quitado.');
+            router.reload();
+        } catch (caught) {
+            setPushError(errorMessage(caught));
+        } finally {
+            setRemovingPushId(null);
+        }
     }
 
     const canDelete = passkeys.length > 1;
@@ -410,6 +496,130 @@ export default function Settings({
                                 </Button>
                             )}
                         </div>
+                    </form>
+                </section>
+
+                <section
+                    aria-labelledby="ajustes-avisos"
+                    className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+                >
+                    <div className="flex flex-col gap-1">
+                        <h2 id="ajustes-avisos" className="text-lg font-bold text-tinta">
+                            Avisos
+                        </h2>
+                        <p className="text-sm text-tinta-suave">
+                            Vencimientos y fin de pruebas gratis en el teléfono, una vez por día.
+                        </p>
+                    </div>
+
+                    {showIosPushHelp ? (
+                        <Notice tone="warning" title="Avisos en iPhone">
+                            {showIosPushHelp}
+                        </Notice>
+                    ) : null}
+                    {!supportsPush && !showIosPushHelp ? (
+                        <Notice tone="warning" title="Sin avisos en este navegador">
+                            Este navegador no permite avisos push. En iPhone hace falta iOS 16.4 o posterior con la app
+                            instalada.
+                        </Notice>
+                    ) : null}
+                    {pushError ? <Notice tone="error">{pushError}</Notice> : null}
+                    {pushNotice ? <Notice tone="success">{pushNotice}</Notice> : null}
+
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <Button
+                            onClick={handleActivatePush}
+                            disabled={pushBusy !== null || removingPushId !== null || offline}
+                            className="w-full sm:w-auto"
+                        >
+                            {pushBusy === 'activate' ? 'Activando…' : 'Activar avisos'}
+                        </Button>
+                        <Button
+                            variant="secondary"
+                            onClick={handleSendTestPush}
+                            disabled={pushBusy !== null || removingPushId !== null || offline}
+                            className="w-full sm:w-auto"
+                        >
+                            {pushBusy === 'test' ? 'Enviando…' : 'Enviar prueba'}
+                        </Button>
+                    </div>
+
+                    {!vapidPublicKey ? (
+                        <p className="text-sm text-tinta-suave">
+                            Faltan las claves VAPID en el servidor. Generalas con{' '}
+                            <code className="rounded bg-tinta/5 px-1 py-0.5">go run . push:keys</code>.
+                        </p>
+                    ) : null}
+
+                    <div className="flex flex-col gap-3">
+                        <h3 className="text-sm font-semibold text-tinta">Dispositivos</h3>
+                        {pushSubscriptions.length === 0 ? (
+                            <p className="text-sm text-tinta-suave">Todavía no hay dispositivos con avisos.</p>
+                        ) : (
+                            <ul className="flex flex-col divide-y divide-borde/50 rounded-xl border-2 border-borde">
+                                {pushSubscriptions.map((subscription) => (
+                                    <li
+                                        key={subscription.id}
+                                        className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="font-semibold break-words text-tinta">{subscription.name}</p>
+                                            <p className="text-sm text-tinta-suave">
+                                                Desde {formatDate(subscription.created_at.slice(0, 10))}
+                                            </p>
+                                        </div>
+                                        <Button
+                                            variant="secondary"
+                                            onClick={() => handleRemovePush(subscription.id)}
+                                            disabled={removingPushId !== null || pushBusy !== null || offline}
+                                            aria-label={`Quitar ${subscription.name}`}
+                                        >
+                                            {removingPushId === subscription.id ? 'Quitando…' : 'Quitar'}
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
+
+                    <form
+                        className="flex flex-col gap-4 border-t border-borde/50 pt-4"
+                        onSubmit={handleSaveNotifications}
+                        noValidate
+                    >
+                        <h3 className="text-sm font-semibold text-tinta">Cuándo avisar</h3>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <Field
+                                label="Días de anticipación"
+                                name="dias"
+                                type="number"
+                                min={0}
+                                max={14}
+                                inputMode="numeric"
+                                value={notifyForm.data.dias}
+                                onChange={(event) => notifyForm.setData('dias', event.target.value)}
+                                error={notifyForm.errors.dias}
+                                hint="Del 0 al 14. Además avisa el mismo día."
+                                required
+                            />
+                            <Field
+                                label="Hora"
+                                name="hora"
+                                type="time"
+                                value={notifyForm.data.hora}
+                                onChange={(event) => notifyForm.setData('hora', event.target.value)}
+                                error={notifyForm.errors.hora}
+                                hint="Hora de Buenos Aires. Si el servidor estaba caído, envía al volver hasta las 21:00."
+                                required
+                            />
+                        </div>
+                        <Button
+                            type="submit"
+                            disabled={notifyForm.processing || offline || pushBusy !== null}
+                            className="w-full sm:w-auto"
+                        >
+                            {notifyForm.processing ? 'Guardando…' : 'Guardar avisos'}
+                        </Button>
                     </form>
                 </section>
 

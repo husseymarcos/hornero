@@ -51,6 +51,10 @@ func TestTheServiceWorkerIsVersionedAndNotCachedHTTP(t *testing.T) {
 		"request.method !== 'GET'",
 		"isAccessPath",
 		"response.status === 401",
+		"addEventListener('push'",
+		"self.registration.showNotification",
+		"addEventListener('notificationclick'",
+		"Tenés un aviso nuevo.",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("service worker is missing %q", want)

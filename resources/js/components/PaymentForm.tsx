@@ -32,6 +32,8 @@ export interface PaymentFormData {
     propias: string;
     acepta_tarjeta_global: boolean;
     cobra_iva_tarjeta_global: boolean;
+    aviso?: string;
+    dias_aviso?: string;
 }
 
 export interface PaymentPreview {
@@ -70,6 +72,8 @@ function defaults(today?: string): PaymentFormData {
         propias: '1',
         acepta_tarjeta_global: false,
         cobra_iva_tarjeta_global: false,
+        aviso: 'default',
+        dias_aviso: '',
     };
 }
 
@@ -401,6 +405,33 @@ export default function PaymentForm({
                         error={form.errors.fecha_fin}
                         hint="Opcional. Último cobro incluido."
                     />
+
+                    <Select
+                        label="Avisos"
+                        name="aviso"
+                        value={form.data.aviso ?? 'default'}
+                        onChange={(event) => form.setData('aviso', event.target.value)}
+                        error={form.errors.aviso}
+                        hint="Por defecto usa los días y la hora de Ajustes."
+                    >
+                        <option value="default">Lo general de Ajustes</option>
+                        <option value="custom">Otra anticipación</option>
+                        <option value="none">No avisar</option>
+                    </Select>
+
+                    {form.data.aviso === 'custom' ? (
+                        <Field
+                            label="Días de anticipación"
+                            name="dias_aviso"
+                            inputMode="numeric"
+                            placeholder="3"
+                            value={form.data.dias_aviso ?? ''}
+                            onChange={(event) => form.setData('dias_aviso', event.target.value)}
+                            error={form.errors.dias_aviso}
+                            hint="Del 0 al 14. También avisa el mismo día."
+                            required
+                        />
+                    ) : null}
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <Field

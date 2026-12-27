@@ -74,20 +74,32 @@ func exportSettings(ctx context.Context) (Settings, error) {
 	settings, err := model.Query[models.Settings]().OrderBy("id").First(ctx)
 	if db.IsNotFound(err) {
 		defaults := taxes.Defaults()
+		days := models.DefaultNotifyDays
+		hour := models.DefaultNotifyHour
+		minute := models.DefaultNotifyMinute
 		return Settings{
 			IVABps:       defaults.IVA,
 			IIBBBps:      defaults.IIBB,
 			GananciasBps: defaults.Ganancias,
+			NotifyDays:   &days,
+			NotifyHour:   &hour,
+			NotifyMinute: &minute,
 		}, nil
 	}
 	if err != nil {
 		return Settings{}, err
 	}
 
+	days := settings.NotifyDays
+	hour := settings.NotifyHour
+	minute := settings.NotifyMinute
 	return Settings{
 		IVABps:       settings.IVABps,
 		IIBBBps:      settings.IIBBBps,
 		GananciasBps: settings.GananciasBps,
+		NotifyDays:   &days,
+		NotifyHour:   &hour,
+		NotifyMinute: &minute,
 	}, nil
 }
 
@@ -122,6 +134,8 @@ func exportPayment(payment models.Payment) Payment {
 		ShareDenominator:  payment.ShareDenominator,
 		AcceptsGlobalCard: payment.AcceptsGlobalCard,
 		GlobalChargesIVA:  payment.GlobalChargesIVA,
+		NotifyMode:        payment.NotifyMode,
+		NotifyDays:        copyInt64(payment.NotifyDays),
 		Status:            payment.Status,
 		PausedAt:          utcTimePtr(payment.PausedAt),
 		EndedAt:           utcTimePtr(payment.EndedAt),

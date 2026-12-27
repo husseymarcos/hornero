@@ -5,9 +5,9 @@
 En **Ajustes → Tus datos**, **Descargar mis datos** genera un archivo `hornero-datos.json` con:
 
 - la versión del formato y la fecha de exportación;
-- los ajustes de impuestos;
+- los ajustes de impuestos y de avisos;
 - los medios de pago;
-- los pagos;
+- los pagos, con su preferencia de avisos;
 - los cobros, con su precio, cotizaciones, porcentajes y desglose congelados al confirmarlos;
 - las cotizaciones guardadas.
 

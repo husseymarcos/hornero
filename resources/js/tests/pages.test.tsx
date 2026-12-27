@@ -252,6 +252,40 @@ describe('páginas', () => {
         expect(html).toContain('Atención');
     });
 
+    it('Ajustes muestra avisos, dispositivos y preferencias', () => {
+        const html = renderToStaticMarkup(
+            <Settings
+                passkeys={[]}
+                notifyDays={5}
+                notifyTime="08:30"
+                vapidPublicKey="clave-publica"
+                pushSubscriptions={[{ id: 9, name: 'iPhone', created_at: '2026-12-27T12:00:00Z' }]}
+            />,
+        );
+
+        expect(html).toContain('Avisos');
+        expect(html).toContain('Activar avisos');
+        expect(html).toContain('Enviar prueba');
+        expect(html).toContain('iPhone');
+        expect(html).toContain('Quitar iPhone');
+        expect(html).toContain('Desde 27/12/2026');
+        expect(html).toContain('Días de anticipación');
+        expect(html).toContain('value="5"');
+        expect(html).toContain('Hora');
+        expect(html).toContain('value="08:30"');
+        expect(html).toContain('Guardar avisos');
+        expect(html).not.toContain('Todavía no hay dispositivos con avisos.');
+    });
+
+    it('Ajustes sin dispositivos explica cómo activar los avisos', () => {
+        const html = renderToStaticMarkup(<Settings passkeys={[]} />);
+
+        expect(html).toContain('Todavía no hay dispositivos con avisos.');
+        expect(html).toContain('Activar avisos');
+        expect(html).toContain('Enviar prueba');
+        expect(html).toContain('go run . push:keys');
+    });
+
     it('Ajustes muestra percepciones del año con posible devolución en ARCA', () => {
         const html = renderToStaticMarkup(
             <Settings
