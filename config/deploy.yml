@@ -1,0 +1,96 @@
+# Kamal sobre bulbasaur con Solarbeam. El dominio sale de APP_HOST: no hay
+# ningún dominio real escrito en el repo. `kamal config` / `kamal deploy`
+# necesitan las variables exportadas en el entorno (en CI las exporta
+# Solarbeam; a mano se cargan con `set -a; . ./.env.deploy; set +a`).
+# <%- required = %w[APP_HOST APP_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY KAMAL_REGISTRY_PASSWORD] -%>
+# <%- missing = required.select { |name| ENV[name].to_s.strip.empty? } -%>
+# <%- raise "Faltan secretos para el deploy: #{missing.join(", ")}. Definilos en el entorno o en los secrets de GitHub (ver docs/DEPLOY.md)." if missing.any? -%>
+# <%- app_host = ENV.fetch("APP_HOST").strip -%>
+
+service: hornero
+# Kamal antepone registry.server (ghcr.io). Un nombre nuevo (/app) permite que
+# el primer deploy cree el paquete con los permisos del repo.
+image: husseymarcos/hornero/app
+
+servers:
+    web:
+        hosts:
+            - bulbasaur
+        stop_timeout: 30
+    worker:
+        hosts:
+            - bulbasaur
+        cmd: '/app/app queue:work --concurrency=1 --sleep 1'
+        stop_timeout: 30
+    schedule:
+        hosts:
+            - bulbasaur
+        cmd: '/app/app schedule:work'
+        stop_timeout: 30
+
+proxy:
+    ssl: true
+    host: <%= app_host %>
+    app_port: 8000
+    # Con ssl: true kamal-proxy descarta X-Forwarded-*. La app confía en esos
+    # encabezados solo desde las redes privadas de Docker (bootstrap/app.go).
+    forward_headers: true
+    healthcheck:
+        path: /up
+
+registry:
+    server: ghcr.io
+    username: husseymarcos
+    # Solarbeam completa KAMAL_REGISTRY_PASSWORD con el GITHUB_TOKEN de la
+    # corrida; a mano se usa un token con write:packages.
+    password:
+        - KAMAL_REGISTRY_PASSWORD
+
+# La imagen se construye en CI (runner) y se sube a GHCR; el VPS solo baja amd64.
+builder:
+    arch: amd64
+    cache:
+        type: <%= ENV["GITHUB_ACTIONS"] && "gha" || "registry" %>
+        options: <%= ENV["GITHUB_ACTIONS"] && "mode=max" || "mode=max,compression=zstd" %>
+
+# Primero arranca web y espera a que esté sano (y migrado); después worker y
+# schedule en paralelo.
+boot:
+    parallel_roles: true
+
+# SQLite (database.sqlite + WAL), sesiones, caché y logs viven acá. La imagen
+# es descartable; este volumen sobrevive deploys y reinicios.
+volumes:
+    - 'hornero_storage:/app/storage'
+
+env:
+    clear:
+        APP_NAME: Hornero
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        APP_URL: https://<%= app_host %>
+        APP_LOCALE: es_AR
+        APP_FALLBACK_LOCALE: es
+        SERVER_HOST: 0.0.0.0
+        SERVER_PORT: '8000'
+        SERVER_SHUTDOWN_TIMEOUT: '25'
+        # El driver SQLite abre la base en WAL y espera hasta 5 s ante un lock
+        # (busy_timeout) en cada conexión; los tres roles comparten el archivo.
+        DATABASE_URL: sqlite:/app/storage/database.sqlite?_pragma=synchronous(NORMAL)
+        SESSION_DRIVER: database
+        CACHE_STORE: database
+        QUEUE_CONNECTION: database
+        INERTIA_SSR: 'false'
+        LOG_CHANNEL: stderr
+        LOG_LEVEL: info
+        FILESYSTEM_DISK: local
+        VAPID_SUBJECT: https://<%= app_host %>
+    secret:
+        - APP_KEY
+        - VAPID_PUBLIC_KEY
+        - VAPID_PRIVATE_KEY
+
+aliases:
+    shell: app exec --interactive --reuse "sh"
+    logs: app logs --follow
+    migrate: app exec --reuse "./app migrate --force"

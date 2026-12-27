@@ -4,11 +4,27 @@ on:
     push:
         branches: [main]
     pull_request:
+    # El workflow manual de deploy corre estos checks antes de publicar.
+    workflow_call:
+
+concurrency:
+    group: ci-${{ github.ref }}
+    # Un push nuevo cancela el CI anterior de un PR, nunca una corrida en main.
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
     contents: read
 
 jobs:
+    image:
+        name: Imagen Docker
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Construir imagen
+              run: docker build --tag hornero:ci .
+
     checks:
         runs-on: ubuntu-latest
         steps:
