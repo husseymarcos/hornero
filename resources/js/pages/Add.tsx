@@ -7,7 +7,16 @@ import Notice from '../components/Notice';
 import Select from '../components/Select';
 import AppLayout from '../layouts/AppLayout';
 
-export default function Add() {
+interface PaymentMethodOption {
+    id: number;
+    name: string;
+}
+
+interface Props {
+    paymentMethods?: PaymentMethodOption[];
+}
+
+export default function Add({ paymentMethods = [] }: Props) {
     const [submitted, setSubmitted] = useState(false);
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -41,6 +50,14 @@ export default function Add() {
                     <Select label="Moneda" name="moneda" defaultValue="ARS">
                         <option value="ARS">Pesos (ARS)</option>
                         <option value="USD">Dólares (USD)</option>
+                    </Select>
+                    <Select label="Medio de pago" name="medio" defaultValue="">
+                        <option value="">No sé</option>
+                        {paymentMethods.map((method) => (
+                            <option key={method.id} value={method.id}>
+                                {method.name}
+                            </option>
+                        ))}
                     </Select>
 
                     {submitted ? (

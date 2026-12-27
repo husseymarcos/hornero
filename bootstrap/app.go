@@ -52,6 +52,10 @@ func Options() laravel.Options {
 			return client.Timeout(10 * time.Second).TotalTimeout(10 * time.Second)
 		},
 
+		Errors: web.Errors{
+			DontFlash: []string{"apodo"},
+		},
+
 		Head: head.Config{
 			Defaults: head.Head{
 				Description: "Calendario personal de pagos fijos, con el precio final en pesos y los impuestos argentinos.",

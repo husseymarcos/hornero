@@ -17,15 +17,19 @@ func TestRedactHidesInviteLinksRecoveryCodesAndSecretFields(t *testing.T) {
 
 	const token = "secreto-del-enlace-123"
 	const code = "ABCD-EFGH-JKLM-NPQR-STUV-WXYZ"
+	const card = "4111 1111 1111 1111"
+	const compactCard = "4111111111111111"
 	logger.Error("GET /invitacion/"+token+" 200",
 		"path", "/invitacion/"+token,
 		"token", token,
 		"recovery_code", code,
 		slog.Group("credentials", "credential", "passkey-secret", "code", code),
+		"apodo", card,
 	)
+	logger.Error("tarjeta " + card + " y " + compactCard)
 
 	output := buffer.String()
-	for _, secret := range []string{token, code, "passkey-secret"} {
+	for _, secret := range []string{token, code, "passkey-secret", card, compactCard} {
 		if strings.Contains(output, secret) {
 			t.Errorf("log output contains secret %q:\n%s", secret, output)
 		}

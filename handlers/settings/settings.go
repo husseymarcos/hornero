@@ -7,7 +7,23 @@ import (
 
 	"app/access"
 	"app/models"
+	"app/paymentmethods"
+	"app/taxes"
 )
+
+type taxRates struct {
+	IVA       string `json:"iva"`
+	IIBB      string `json:"iibb"`
+	Ganancias string `json:"ganancias"`
+}
+
+func formattedRates(iva, iibb, ganancias int64) taxRates {
+	return taxRates{
+		IVA:       taxes.FormatPercent(iva),
+		IIBB:      taxes.FormatPercent(iibb),
+		Ganancias: taxes.FormatPercent(ganancias),
+	}
+}
 
 func Show(r *web.Request) *web.Response {
 	owner := models.CurrentUser(r)
@@ -15,10 +31,22 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	rates, err := taxes.Load(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	methods, err := paymentmethods.List(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	recoveryCode, _ := r.Session().Pull[string]("recovery_code")
+	defaults := taxes.Defaults()
 	props := inertia.Props{
 		"passkeys":        passkeys,
 		"hasRecoveryCode": owner.RecoveryCodeHash != nil && *owner.RecoveryCodeHash != "",
+		"taxes":           formattedRates(rates.IVA, rates.IIBB, rates.Ganancias),
+		"taxDefaults":     formattedRates(defaults.IVA, defaults.IIBB, defaults.Ganancias),
+		"paymentMethods":  methods,
 	}
 	if recoveryCode != "" {
 		props["recoveryCode"] = recoveryCode

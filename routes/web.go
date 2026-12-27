@@ -12,9 +12,13 @@ import (
 	"app/handlers/home"
 	"app/handlers/invitations"
 	"app/handlers/passkeys"
+	"app/handlers/paymentmethodarchives"
+	"app/handlers/paymentmethods"
 	"app/handlers/recovery"
 	"app/handlers/sessions"
 	"app/handlers/settings"
+	"app/handlers/taxresets"
+	"app/handlers/taxsettings"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -41,6 +45,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	app.Post("/ajustes/passkeys", passkeys.Store)
 	app.Delete("/ajustes/passkeys/{passkey}", passkeys.Destroy)
 	app.Post("/ajustes/recuperacion", passkeys.RotateRecovery)
+	app.Put("/ajustes/impuestos", taxsettings.Update)
+	app.Post("/ajustes/impuestos/restablecer", taxresets.Store)
+	app.Post("/ajustes/medios", paymentmethods.Store)
+	app.Post("/ajustes/medios/{medio}/archivo", paymentmethodarchives.Store)
+	app.Delete("/ajustes/medios/{medio}/archivo", paymentmethodarchives.Destroy)
 	app.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	})

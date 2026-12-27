@@ -11,4 +11,6 @@ var All = []db.Migration{
 	{Name: "2026_12_27_001817_create_passkeys_table", Run: createPasskeysTable},
 	{Name: "2026_12_27_001818_create_owner_invites_table", Run: createOwnerInvitesTable},
 	{Name: "2026_12_27_001819_create_webauthn_challenges_table", Run: createWebAuthnChallengesTable},
+	{Name: "2026_12_27_005251_create_settings_table", Run: createSettingsTable},
+	{Name: "2026_12_27_005252_create_payment_methods_table", Run: createPaymentMethodsTable},
 }

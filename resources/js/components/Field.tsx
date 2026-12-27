@@ -5,7 +5,7 @@ import { AlertCircleIcon } from './icons';
 
 export function fieldControlClassName(hasError?: boolean) {
     return [
-        'min-h-11 w-full rounded-xl border-2 bg-papel px-3.5 text-base text-tinta',
+        'min-h-11 w-full min-w-0 rounded-xl border-2 bg-papel px-3.5 text-base text-tinta',
         'placeholder:text-tinta-suave',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta',
         hasError ? 'border-error' : 'border-borde',
