@@ -12,6 +12,7 @@ import (
 var (
 	invitePath      = regexp.MustCompile(`(?i)(/invitacion/)[A-Za-z0-9_-]+`)
 	recoveryCodeFmt = regexp.MustCompile(`\b[A-Z2-7]{4}(?:-[A-Z2-7]{4}){5}\b`)
+	cardNumberFmt   = regexp.MustCompile(`[0-9](?:[ -]?[0-9]){11,}`)
 )
 
 func Redact(next slog.Handler, _ *config.Env) (slog.Handler, error) {
@@ -82,6 +83,7 @@ func isSecretKey(key string) bool {
 
 func redactValue(value string) string {
 	value = invitePath.ReplaceAllString(value, "${1}[oculto]")
+	value = recoveryCodeFmt.ReplaceAllString(value, "[oculto]")
 
-	return recoveryCodeFmt.ReplaceAllString(value, "[oculto]")
+	return cardNumberFmt.ReplaceAllString(value, "[oculto]")
 }

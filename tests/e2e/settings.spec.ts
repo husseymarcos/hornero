@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+
+import { signInWithInvite } from './helpers';
+
+test.describe('Ajustes a 390 px', () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test('editar un porcentaje y crear una tarjeta', async ({ page }) => {
+        await signInWithInvite(page);
+        await page.goto('/ajustes');
+        await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible();
+
+        const iva = page.getByLabel('IVA');
+        await iva.fill('21,5');
+        await page.getByRole('button', { name: 'Guardar impuestos' }).click();
+        await expect(page.getByText('Impuestos guardados.')).toBeVisible();
+
+        await page.reload();
+        await expect(page.getByLabel('IVA')).toHaveValue('21,5');
+
+        await page.getByLabel('IVA').fill('101');
+        await page.getByRole('button', { name: 'Guardar impuestos' }).click();
+        await expect(page.getByText('Ingresá un porcentaje entre 0 y 100, con hasta dos decimales.')).toBeVisible();
+        await expect(page.getByLabel('IVA')).toHaveAttribute('aria-invalid', 'true');
+
+        await page.getByLabel('IVA').fill('21');
+        await page.getByRole('button', { name: 'Guardar impuestos' }).click();
+        await expect(page.getByText('Impuestos guardados.')).toBeVisible();
+
+        const methods = page.locator('section[aria-labelledby="ajustes-medios"]');
+        const cardName = `Visa ${Date.now().toString(36)}`;
+
+        await methods.getByLabel('Apodo').fill('4111 1111 1111 1111');
+        await methods.getByRole('button', { name: 'Agregar medio de pago' }).click();
+        await expect(methods.getByText('El apodo no puede tener un número de tarjeta.')).toBeVisible();
+        await expect(methods.getByRole('listitem').filter({ hasText: cardName })).toHaveCount(0);
+
+        await methods.getByLabel('Apodo').fill(cardName);
+        await methods.getByLabel('Tipo').selectOption('local');
+        await methods.getByLabel('¿Cómo pagás el saldo en dólares?').selectOption('ars');
+        await methods.getByLabel('Día de cierre').fill('25');
+        await methods.getByLabel('Día de vencimiento').fill('5');
+        await methods.getByRole('button', { name: 'Agregar medio de pago' }).click();
+
+        await expect(page.getByText('Medio de pago agregado.')).toBeVisible();
+        const item = methods.getByRole('listitem').filter({ hasText: cardName });
+        await expect(item).toHaveCount(1);
+        await expect(item).toContainText('Tarjeta local');
+        await expect(item).toContainText('Saldo en dólares: en pesos');
+        await expect(item).toContainText('Cierre día 25');
+        await expect(item).toContainText('Vencimiento día 5');
+
+        const overflow = await page.evaluate(() => ({
+            documentWidth: document.documentElement.scrollWidth,
+            viewportWidth: document.documentElement.clientWidth,
+        }));
+        expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewportWidth);
+
+        await page.getByRole('button', { name: `Archivar ${cardName}` }).click();
+        await expect(page.getByText('Medio de pago archivado.')).toBeVisible();
+        await expect(item).toContainText('Archivado');
+
+        await page.goto('/agregar');
+        await expect(page.getByRole('heading', { name: 'Agregar pago', level: 1 })).toBeVisible();
+        await expect(page.getByLabel('Medio de pago').locator('option', { hasText: cardName })).toHaveCount(0);
+
+        await page.goto('/ajustes');
+        await expect(methods.getByRole('listitem').filter({ hasText: cardName })).toContainText('Archivado');
+    });
+});

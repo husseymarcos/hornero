@@ -23,21 +23,58 @@ describe('páginas', () => {
     });
 
     it('Agregar muestra los componentes de formulario', () => {
-        const html = renderToStaticMarkup(<Add />);
+        const html = renderToStaticMarkup(<Add paymentMethods={[{ id: 1, name: 'Visa' }]} />);
 
         expect(html).toContain('Agregar pago');
         expect(html).toContain('Nombre');
         expect(html).toContain('Monto');
         expect(html).toContain('Moneda');
+        expect(html).toContain('Medio de pago');
+        expect(html).toContain('No sé');
+        expect(html).toContain('Visa');
         expect(html).toContain('Guardar pago');
     });
 
-    it('Ajustes muestra acceso, passkeys, recuperación y cierre de sesión', () => {
+    it('Ajustes muestra impuestos, medios de pago, acceso, passkeys, recuperación y cierre de sesión', () => {
         const html = renderToStaticMarkup(
-            <Settings passkeys={[{ id: 1, name: 'iPhone', created_at: '2026-12-27T00:00:00Z' }]} hasRecoveryCode />,
+            <Settings
+                passkeys={[{ id: 1, name: 'iPhone', created_at: '2026-12-27T00:00:00Z' }]}
+                hasRecoveryCode
+                paymentMethods={[
+                    {
+                        id: 2,
+                        name: 'Visa',
+                        type: 'local',
+                        usd_mode: 'ars',
+                        closing_day: 25,
+                        due_day: 5,
+                        archived_at: null,
+                    },
+                    {
+                        id: 3,
+                        name: 'Vieja',
+                        type: 'other',
+                        archived_at: '2026-12-27T00:00:00Z',
+                    },
+                ]}
+            />,
         );
 
         expect(html).toContain('Ajustes');
+        expect(html).toContain('Impuestos');
+        expect(html).toContain('IVA');
+        expect(html).toContain('Ingresos Brutos');
+        expect(html).toContain('Volver a los valores iniciales');
+        expect(html).toContain('value="21"');
+        expect(html).toContain('Medios de pago');
+        expect(html).toContain('Visa');
+        expect(html).toContain('Tarjeta local');
+        expect(html).toContain('Saldo en dólares: en pesos');
+        expect(html).toContain('Cierre día 25');
+        expect(html).toContain('Archivado');
+        expect(html).toContain('Vieja');
+        expect(html).toContain('Agregar medio de pago');
+        expect(html).toContain('Mirá tu resumen: si aparece una percepción del 30 %');
         expect(html).toContain('Acceso');
         expect(html).toContain('iPhone');
         expect(html).toContain('Tiene que quedar al menos una passkey.');
@@ -46,7 +83,6 @@ describe('páginas', () => {
         expect(html).toContain('Generar código nuevo');
         expect(html).toContain('Cerrar sesión');
         expect(html).toContain('Atención');
-        expect(html).toContain('IVA 21 %');
     });
 
     it('Ajustes muestra el código de recuperación nuevo una vez', () => {

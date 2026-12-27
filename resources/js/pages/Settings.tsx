@@ -1,9 +1,11 @@
-import { Form, Link, router } from '@inertiajs/react';
+import { Form, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 
 import Button, { buttonClassName } from '../components/Button';
 import Field from '../components/Field';
 import Notice from '../components/Notice';
+import Select from '../components/Select';
 import AppLayout from '../layouts/AppLayout';
 import { createPasskey, deletePasskey, errorMessage } from '../passkeys';
 
@@ -14,17 +16,98 @@ interface Passkey {
     created_at?: string;
 }
 
+interface TaxRates {
+    iva: string;
+    iibb: string;
+    ganancias: string;
+}
+
+interface PaymentMethod {
+    id: number;
+    name: string;
+    type: string;
+    usd_mode?: string | null;
+    closing_day?: number | null;
+    due_day?: number | null;
+    archived_at?: string | null;
+    created_at?: string;
+}
+
 interface Props {
     passkeys?: Passkey[];
     hasRecoveryCode?: boolean;
     recoveryCode?: string | null;
+    status?: string | null;
+    taxes?: TaxRates;
+    taxDefaults?: TaxRates;
+    paymentMethods?: PaymentMethod[];
 }
 
-export default function Settings({ passkeys = [], hasRecoveryCode = false, recoveryCode = null }: Props) {
+const defaultTaxes: TaxRates = { iva: '21', iibb: '2', ganancias: '30' };
+
+function paymentTypeLabel(type: string) {
+    if (type === 'local') {
+        return 'Tarjeta local';
+    }
+    if (type === 'global') {
+        return 'Tarjeta global';
+    }
+    return 'Otro (débito, transferencia o efectivo)';
+}
+
+function usdModeLabel(mode?: string | null) {
+    if (mode === 'ars') {
+        return 'Saldo en dólares: en pesos';
+    }
+    if (mode === 'usd') {
+        return 'Saldo en dólares: con mis dólares';
+    }
+    return 'Saldo en dólares: no sé';
+}
+
+function paymentMethodDetails(method: PaymentMethod) {
+    const parts = [paymentTypeLabel(method.type)];
+    if (method.type === 'local') {
+        parts.push(usdModeLabel(method.usd_mode));
+        if (method.closing_day) {
+            parts.push(`Cierre día ${method.closing_day}`);
+        }
+        if (method.due_day) {
+            parts.push(`Vencimiento día ${method.due_day}`);
+        }
+    }
+    return parts;
+}
+
+export default function Settings({
+    passkeys = [],
+    hasRecoveryCode = false,
+    recoveryCode = null,
+    status = null,
+    taxes = defaultTaxes,
+    taxDefaults = defaultTaxes,
+    paymentMethods = [],
+}: Props) {
     const [passkeyName, setPasskeyName] = useState('');
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
     const [busy, setBusy] = useState<'add' | 'delete' | null>(null);
+    const [confirmingReset, setConfirmingReset] = useState(false);
+    const [resetting, setResetting] = useState(false);
+    const [archivingId, setArchivingId] = useState<number | null>(null);
+
+    const taxForm = useForm<TaxRates>({
+        iva: taxes.iva,
+        iibb: taxes.iibb,
+        ganancias: taxes.ganancias,
+    });
+    const methodForm = useForm({
+        apodo: '',
+        type: 'local',
+        usd_mode: 'unknown',
+        closing_day: '',
+        due_day: '',
+    });
 
     async function handleAddPasskey() {
         setBusy('add');
@@ -61,6 +144,64 @@ export default function Settings({ passkeys = [], hasRecoveryCode = false, recov
         }
     }
 
+    function handleSaveTaxes(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        taxForm.put('/ajustes/impuestos', { preserveScroll: true });
+    }
+
+    function handleResetTaxes() {
+        setResetting(true);
+        router.post(
+            '/ajustes/impuestos/restablecer',
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setConfirmingReset(false);
+                    taxForm.setData({ ...taxDefaults });
+                    taxForm.setDefaults({ ...taxDefaults });
+                    taxForm.clearErrors();
+                },
+                onFinish: () => setResetting(false),
+            },
+        );
+    }
+
+    function handleCreatePaymentMethod(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        methodForm.post('/ajustes/medios', {
+            preserveScroll: true,
+            onSuccess: () => methodForm.resetAndClearErrors(),
+        });
+    }
+
+    function handleTypeChange(type: string) {
+        methodForm.setData({
+            ...methodForm.data,
+            type,
+            ...(type === 'local' ? {} : { usd_mode: 'unknown', closing_day: '', due_day: '' }),
+        });
+    }
+
+    function handleArchive(method: PaymentMethod) {
+        setArchivingId(method.id);
+        if (method.archived_at) {
+            router.delete(`/ajustes/medios/${method.id}/archivo`, {
+                preserveScroll: true,
+                onFinish: () => setArchivingId(null),
+            });
+            return;
+        }
+        router.post(
+            `/ajustes/medios/${method.id}/archivo`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setArchivingId(null),
+            },
+        );
+    }
+
     const canDelete = passkeys.length > 1;
 
     return (
@@ -81,12 +222,256 @@ export default function Settings({ passkeys = [], hasRecoveryCode = false, recov
                         </p>
                     </Notice>
                 ) : null}
+                {status ? <Notice tone="success">{status}</Notice> : null}
                 {error ? <Notice tone="error">{error}</Notice> : null}
                 {notice ? <Notice tone="success">{notice}</Notice> : null}
 
-                <section className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5">
+                <section
+                    aria-labelledby="ajustes-impuestos"
+                    className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+                >
                     <div className="flex flex-col gap-1">
-                        <h2 className="text-lg font-bold text-tinta">Acceso</h2>
+                        <h2 id="ajustes-impuestos" className="text-lg font-bold text-tinta">
+                            Impuestos
+                        </h2>
+                        <p className="text-sm text-tinta-suave">
+                            Se aplican al calcular el precio final. Podés cambiarlos cuando cambien las alícuotas.
+                        </p>
+                    </div>
+
+                    <form className="flex flex-col gap-4" onSubmit={handleSaveTaxes} noValidate>
+                        <div className="grid grid-cols-3 gap-3">
+                            <Field
+                                label="IVA"
+                                name="iva"
+                                className="min-w-0"
+                                inputMode="decimal"
+                                placeholder="21"
+                                value={taxForm.data.iva}
+                                onChange={(event) => taxForm.setData('iva', event.target.value)}
+                                error={taxForm.errors.iva}
+                                required
+                            />
+                            <Field
+                                label="IIBB"
+                                name="iibb"
+                                className="min-w-0"
+                                inputMode="decimal"
+                                placeholder="2"
+                                value={taxForm.data.iibb}
+                                onChange={(event) => taxForm.setData('iibb', event.target.value)}
+                                error={taxForm.errors.iibb}
+                                required
+                            />
+                            <Field
+                                label="Ganancias"
+                                name="ganancias"
+                                className="min-w-0"
+                                inputMode="decimal"
+                                placeholder="30"
+                                value={taxForm.data.ganancias}
+                                onChange={(event) => taxForm.setData('ganancias', event.target.value)}
+                                error={taxForm.errors.ganancias}
+                                required
+                            />
+                        </div>
+
+                        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-tinta-suave">
+                            <li>
+                                <span className="font-semibold text-tinta">IVA:</span> se suma en servicios digitales
+                                del exterior y, si te lo cobran, con tarjeta global.
+                            </li>
+                            <li>
+                                <span className="font-semibold text-tinta">IIBB:</span> alícuota de Ingresos Brutos de
+                                Provincia de Buenos Aires y CABA.
+                            </li>
+                            <li>
+                                <span className="font-semibold text-tinta">Ganancias:</span> percepción a cuenta cuando
+                                pagás en pesos.
+                            </li>
+                        </ul>
+
+                        <div className="flex flex-col gap-3">
+                            <Button type="submit" disabled={taxForm.processing || resetting}>
+                                {taxForm.processing ? 'Guardando…' : 'Guardar impuestos'}
+                            </Button>
+                            {confirmingReset ? (
+                                <div className="flex flex-col gap-3 rounded-xl border-2 border-borde bg-papel p-3">
+                                    <p className="text-sm text-tinta">
+                                        ¿Seguro? Se restablecen IVA {taxDefaults.iva} %, IIBB {taxDefaults.iibb} % y
+                                        Ganancias {taxDefaults.ganancias} %.
+                                    </p>
+                                    <div className="flex flex-col gap-2 sm:flex-row">
+                                        <Button variant="secondary" onClick={handleResetTaxes} disabled={resetting}>
+                                            {resetting ? 'Restableciendo…' : 'Sí, volver'}
+                                        </Button>
+                                        <Button
+                                            variant="secondary"
+                                            onClick={() => setConfirmingReset(false)}
+                                            disabled={resetting}
+                                        >
+                                            Cancelar
+                                        </Button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => setConfirmingReset(true)}
+                                    disabled={taxForm.processing || resetting}
+                                >
+                                    Volver a los valores iniciales
+                                </Button>
+                            )}
+                        </div>
+                    </form>
+                </section>
+
+                <section
+                    aria-labelledby="ajustes-medios"
+                    className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+                >
+                    <div className="flex flex-col gap-1">
+                        <h2 id="ajustes-medios" className="text-lg font-bold text-tinta">
+                            Medios de pago
+                        </h2>
+                        <p className="text-sm text-tinta-suave">
+                            Cargá con qué pagás cada servicio. Usá un apodo, nunca el número de la tarjeta.
+                        </p>
+                    </div>
+
+                    {paymentMethods.length === 0 ? (
+                        <p className="text-sm text-tinta-suave">Todavía no cargaste medios de pago.</p>
+                    ) : (
+                        <ul className="flex flex-col divide-y divide-borde/50 rounded-xl border-2 border-borde">
+                            {paymentMethods.map((method) => (
+                                <li
+                                    key={method.id}
+                                    className="flex flex-col gap-3 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
+                                >
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <p className="font-semibold break-words text-tinta">{method.name}</p>
+                                            {method.archived_at ? (
+                                                <span className="rounded-full border border-borde px-2 py-0.5 text-xs font-semibold text-tinta-suave">
+                                                    Archivado
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                        <p className="text-sm text-tinta-suave">
+                                            {paymentMethodDetails(method).join(' · ')}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        variant="secondary"
+                                        className="w-full sm:w-auto"
+                                        onClick={() => handleArchive(method)}
+                                        disabled={archivingId !== null}
+                                        aria-label={`${method.archived_at ? 'Reactivar' : 'Archivar'} ${method.name}`}
+                                    >
+                                        {archivingId === method.id
+                                            ? method.archived_at
+                                                ? 'Reactivando…'
+                                                : 'Archivando…'
+                                            : method.archived_at
+                                              ? 'Reactivar'
+                                              : 'Archivar'}
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+
+                    <form
+                        className="flex flex-col gap-4 border-t border-borde/50 pt-4"
+                        onSubmit={handleCreatePaymentMethod}
+                        noValidate
+                    >
+                        <h3 className="text-sm font-semibold text-tinta">Agregar medio de pago</h3>
+                        <Field
+                            label="Apodo"
+                            name="apodo"
+                            placeholder="Visa, Cuenta DNI…"
+                            hint="Un nombre para reconocerlo. Nunca el número de la tarjeta."
+                            value={methodForm.data.apodo}
+                            onChange={(event) => methodForm.setData('apodo', event.target.value)}
+                            error={methodForm.errors.apodo}
+                            maxLength={60}
+                            required
+                        />
+                        <Select
+                            label="Tipo"
+                            name="type"
+                            value={methodForm.data.type}
+                            onChange={(event) => handleTypeChange(event.target.value)}
+                            error={methodForm.errors.type}
+                            required
+                        >
+                            <option value="local">Tarjeta local</option>
+                            <option value="global">Tarjeta global</option>
+                            <option value="other">Otro (débito, transferencia o efectivo)</option>
+                        </Select>
+
+                        {methodForm.data.type === 'local' ? (
+                            <>
+                                <Select
+                                    label="¿Cómo pagás el saldo en dólares?"
+                                    name="usd_mode"
+                                    value={methodForm.data.usd_mode}
+                                    onChange={(event) => methodForm.setData('usd_mode', event.target.value)}
+                                    error={methodForm.errors.usd_mode}
+                                    hint={
+                                        methodForm.data.usd_mode === 'unknown'
+                                            ? 'Mirá tu resumen: si aparece una percepción del 30 %, estás pagando en pesos.'
+                                            : undefined
+                                    }
+                                    required
+                                >
+                                    <option value="ars">En pesos</option>
+                                    <option value="usd">Con mis dólares</option>
+                                    <option value="unknown">No sé</option>
+                                </Select>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <Field
+                                        label="Día de cierre"
+                                        name="closing_day"
+                                        className="min-w-0"
+                                        inputMode="numeric"
+                                        placeholder="Opcional"
+                                        value={methodForm.data.closing_day}
+                                        onChange={(event) => methodForm.setData('closing_day', event.target.value)}
+                                        error={methodForm.errors.closing_day}
+                                        hint="Del 1 al 31."
+                                    />
+                                    <Field
+                                        label="Día de vencimiento"
+                                        name="due_day"
+                                        className="min-w-0"
+                                        inputMode="numeric"
+                                        placeholder="Opcional"
+                                        value={methodForm.data.due_day}
+                                        onChange={(event) => methodForm.setData('due_day', event.target.value)}
+                                        error={methodForm.errors.due_day}
+                                        hint="Del 1 al 31."
+                                    />
+                                </div>
+                            </>
+                        ) : null}
+
+                        <Button type="submit" disabled={methodForm.processing}>
+                            {methodForm.processing ? 'Agregando…' : 'Agregar medio de pago'}
+                        </Button>
+                    </form>
+                </section>
+
+                <section
+                    aria-labelledby="ajustes-acceso"
+                    className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+                >
+                    <div className="flex flex-col gap-1">
+                        <h2 id="ajustes-acceso" className="text-lg font-bold text-tinta">
+                            Acceso
+                        </h2>
                         <p className="text-sm text-tinta-suave">
                             Entrás solo con passkeys. Podés tener varias y borrar las que ya no uses.
                         </p>
@@ -173,8 +558,8 @@ export default function Settings({ passkeys = [], hasRecoveryCode = false, recov
                 </section>
 
                 <Notice tone="warning">
-                    Por ahora se usan los porcentajes de referencia: IVA 21 %, Ingresos Brutos 2 % y Ganancias 30 %.
-                    Comparalos siempre con tu resumen.
+                    Los montos son estimaciones y no son asesoramiento impositivo. Las alícuotas cambian: comparalas
+                    siempre con tu resumen.
                 </Notice>
             </div>
         </AppLayout>
