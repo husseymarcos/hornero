@@ -11,5 +11,16 @@ func Show(r *web.Request) *web.Response {
 	if _, err := payments.PersistDue(r); err != nil {
 		return web.Fail(err)
 	}
-	return inertia.Render("Home", inertia.Props{})
+	view, err := payments.Home(r, r.URL.Query().Get("mes"))
+	if err != nil {
+		return web.Fail(err)
+	}
+	return inertia.Render("Home", inertia.Props{
+		"today":         view.Today,
+		"hasPayments":   view.HasPayments,
+		"nextPayment":   view.NextPayment,
+		"monthSummary":  view.MonthSummary,
+		"pendingReview": view.PendingReview,
+		"calendar":      view.Calendar,
+	})
 }

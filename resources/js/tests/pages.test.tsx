@@ -18,7 +18,7 @@ describe('páginas', () => {
 
         expect(html).toContain('Inicio');
         expect(html).toContain('Todavía no hay pagos');
-        expect(html).toContain('Agregar pago');
+        expect(html).toContain('Agregar tu primer pago');
         expect(html).toContain('Navegación principal');
         expect(html).toContain('aria-current="page"');
         expect(html).toContain('Saltar al contenido');

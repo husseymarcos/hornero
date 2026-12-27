@@ -72,6 +72,10 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	pendingCharges, err := payments.PendingCharges(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	methodByID := make(map[int64]models.PaymentMethod, len(methods))
 	for _, method := range methods {
 		methodByID[method.ID] = method
@@ -121,7 +125,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	head.Merge(r, head.Head{Title: "Pagos"})
-	return inertia.Render("Payments", inertia.Props{"payments": items})
+	return inertia.Render("Payments", inertia.Props{"payments": items, "pendingCharges": pendingCharges})
 }
 
 func Create(r *web.Request) *web.Response {

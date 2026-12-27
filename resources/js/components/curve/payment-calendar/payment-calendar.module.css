@@ -1,0 +1,615 @@
+/**
+ * Adapted from Curve UI's Payment calendar (https://curveui.com/components/payment-calendar).
+ * Copyright (c) 2026 Curve UI. MIT licence: see ../LICENSE.md.
+ */
+.root {
+    /* tokens the component needs, matched to Hornero's palette */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --text-2xs: 0.6875rem;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-ui: 0.8125rem;
+    --text-base: 1rem;
+    --text-xl: 1.25rem;
+    --text-4xl: 2.25rem;
+    --weight-regular: 400;
+    --weight-medium: 600;
+    --leading-tight: 1.15;
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.5rem;
+    --radius-pill: 9999px;
+    --icon-stroke: 1.75;
+    --font-display: inherit;
+    --font-body: inherit;
+    --tracking-display: -0.02em;
+    --duration-standard: 220ms;
+    --duration-considered: 420ms;
+    --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --foreground: var(--color-tinta);
+    --text-secondary: var(--color-tinta-suave);
+    --surface-muted: color-mix(in oklab, var(--color-tinta) 8%, var(--color-papel));
+    --border-strong: var(--color-borde);
+    --success: var(--color-exito);
+    --danger: var(--color-error);
+    --paper: oklch(99.4% 0.004 90);
+    --paper-edge: oklch(91% 0.007 80);
+    --paper-back: oklch(98% 0.004 85);
+    --tag: var(--paper);
+    --on-danger: oklch(100% 0 0);
+    --shade: oklch(36% 0.012 70);
+    --shade-strength: 1;
+    --hole: oklch(80% 0.004 80);
+    --shine-strength: 1;
+    --ink: var(--color-tinta);
+    --ink-soft: var(--color-tinta-suave);
+    --ink-faint: oklch(72% 0.007 80);
+    --marker: var(--color-acento);
+    --lift: oklch(42% 0.012 75);
+    --gloss: oklch(100% 0 0);
+    --edge: oklch(0% 0 0);
+    --app-corner: 27%;
+    --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .46' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .07 -.024'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E");
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    gap: var(--space-6);
+    width: 100%;
+    max-width: 27rem;
+    color: var(--foreground);
+    font-family: var(--font-body);
+    text-align: start;
+}
+
+.sum {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    text-align: center;
+}
+.total {
+    font-family: var(--font-display);
+    font-size: var(--text-4xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+}
+.caption {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+}
+.spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The pad: a glued white edge, a line of perforations, then the page, with the edges of the pages below showing. */
+.pad {
+    --corner: 20px;
+    position: relative;
+    margin: 0 var(--space-3) var(--space-4);
+    padding-top: 18px;
+}
+.binding {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 18px;
+    border-radius: var(--corner) var(--corner) 0 0;
+    background: var(--fibre), var(--paper);
+    box-shadow: 0 -1px 0 0 var(--paper-edge);
+}
+.binding::after {
+    position: absolute;
+    inset: auto var(--space-4) -1.5px;
+    height: 3px;
+    background: radial-gradient(circle at center, var(--hole) 1.1px, transparent 1.5px) 50% 0 / 7px 3px repeat-x;
+    content: '';
+}
+.sheet {
+    border-radius: 0 0 var(--corner) var(--corner);
+    background: var(--fibre), var(--paper);
+    color: var(--ink);
+}
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 24.5rem;
+    padding: 14px var(--space-4) var(--space-4);
+    box-shadow:
+        0 0 0 1px var(--paper-edge),
+        0 1px 0 var(--paper-edge),
+        0 3px 0 -1px var(--paper),
+        0 4px 0 -1px var(--paper-edge),
+        0 6px 0 -2px var(--paper),
+        0 7px 0 -2px var(--paper-edge),
+        0 14px 18px -8px color-mix(in oklab, var(--lift) 18%, transparent),
+        0 34px 44px -26px color-mix(in oklab, var(--lift) 30%, transparent);
+}
+.under {
+    position: absolute;
+    z-index: 1;
+    inset: 18px 0 0;
+    overflow: hidden;
+    border-radius: 0 0 var(--corner) var(--corner);
+    pointer-events: none;
+}
+.under .below {
+    position: absolute;
+    inset: 0;
+    box-shadow: none;
+}
+.stage {
+    position: absolute;
+    z-index: 3;
+    inset: 18px 0 0;
+    perspective: 1900px;
+    perspective-origin: 50% 30%;
+    pointer-events: none;
+}
+.stage .page {
+    box-shadow: none;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-left: var(--space-2);
+}
+.head h3 {
+    flex: 1;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+    line-height: var(--leading-tight);
+}
+.head h3 span {
+    color: var(--ink-soft);
+    font-weight: var(--weight-regular);
+}
+.head button {
+    position: relative;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+}
+.head button::after {
+    position: absolute;
+    inset: -4px 0;
+    content: '';
+}
+.head button:disabled {
+    cursor: wait;
+    opacity: 0.45;
+}
+.head svg {
+    width: 19px;
+    stroke-width: var(--icon-stroke);
+}
+.grid {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: var(--space-2);
+    touch-action: pan-y;
+    user-select: none;
+}
+.names,
+.week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.names {
+    padding-block: var(--space-1);
+    color: var(--ink-soft);
+    font-size: var(--text-xs);
+    text-align: center;
+}
+.week {
+    flex: 1 1 0;
+    min-height: 0;
+}
+.cell,
+.other {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    place-items: center;
+}
+.other {
+    color: var(--ink-faint);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+}
+/* selected days look marked with a highlighter */
+.cell[data-on]::before {
+    position: absolute;
+    inset: 10% 3%;
+    border-radius: var(--radius-sm);
+    background: var(--marker);
+    content: '';
+}
+.day {
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+}
+.number {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: var(--radius-pill);
+}
+.day[aria-current] .number {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: var(--weight-medium);
+}
+
+.tile {
+    display: grid;
+    overflow: hidden;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: var(--app-corner);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+}
+.tile > :is(svg, img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.stickers {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+.sticker {
+    display: block;
+    border-radius: var(--app-corner);
+    box-shadow:
+        0 0 0 0.5px color-mix(in oklab, var(--edge) 10%, transparent),
+        0 1px 1px color-mix(in oklab, var(--lift) 30%, transparent),
+        0 3px 6px -1px color-mix(in oklab, var(--lift) 38%, transparent);
+    transition: transform var(--duration-standard) var(--ease-standard);
+}
+.stickers > * {
+    grid-area: 1 / 1;
+}
+.stickers[data-many] .sticker:nth-child(1) {
+    translate: -5px -2px;
+}
+.stickers[data-many] .sticker:nth-child(2) {
+    translate: 5px 2px;
+}
+.stickers[data-many] .tile {
+    width: 28px;
+    height: 28px;
+}
+.sticker[data-state='paid'] .tile {
+    background: var(--success);
+}
+.sticker[data-state='overdue'] .tile {
+    background: var(--danger);
+}
+.sticker[data-state='due_today'] .tile {
+    background: var(--ink);
+}
+.sticker[data-state='omitted'] .tile,
+.sticker[data-state='overdue'] .tile,
+.sticker[data-state='paid'] .tile,
+.sticker[data-state='upcoming'] .tile {
+    color: var(--paper);
+}
+.sticker[data-state='omitted'] .tile {
+    background: var(--ink-faint);
+}
+/* the back of a lifted page */
+.sheet.behind {
+    background: var(--fibre), var(--paper-back);
+}
+.tag {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    display: inline-flex;
+    min-width: 18px;
+    height: 17px;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding-inline: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--tag);
+    box-shadow:
+        0 0 0 0.5px color-mix(in oklab, var(--edge) 8%, transparent),
+        0 1px 3px color-mix(in oklab, var(--lift) 30%, transparent);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+}
+.tag svg {
+    width: 10px;
+    height: 10px;
+    stroke-width: 3;
+}
+.tag[data-state='paid'] svg {
+    color: var(--success);
+}
+.tag[data-state='overdue'] {
+    background: var(--danger);
+    color: var(--on-danger);
+}
+.tag[data-state='overdue'] svg {
+    color: var(--on-danger);
+}
+.tag[data-state='due_today'] {
+    background: var(--ink);
+    color: var(--paper);
+}
+.tag[data-state='omitted'] {
+    background: var(--surface-muted);
+    color: var(--ink-soft);
+}
+.day[aria-current] .tag {
+    background: var(--ink);
+    color: var(--paper);
+}
+.count {
+    position: absolute;
+    z-index: 3;
+    top: -5px;
+    left: -5px;
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    padding-inline: 3px;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--lift) 40%, transparent);
+}
+
+/* The corner is already lifted a little, so it asks to be pulled. */
+.corner {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.corner:active {
+    cursor: grabbing;
+}
+.corner::before,
+.corner::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 20px;
+    height: 20px;
+    content: '';
+    transition:
+        width var(--duration-standard) var(--ease-standard),
+        height var(--duration-standard) var(--ease-standard);
+}
+.corner::before {
+    border-bottom-right-radius: var(--corner);
+    background: linear-gradient(
+        135deg,
+        transparent 50%,
+        color-mix(in oklab, var(--paper-edge), var(--lift) 16%) 51%,
+        var(--paper-edge) 82%
+    );
+}
+.corner::after {
+    border-top-left-radius: 5px;
+    background: linear-gradient(
+        135deg,
+        var(--paper-back) 12%,
+        color-mix(in oklab, var(--paper-back), var(--lift) 14%) 42%,
+        color-mix(in oklab, var(--paper-back), var(--lift) 26%) 49.5%,
+        transparent 50.5%
+    );
+    filter: drop-shadow(-1px -1px 1.5px color-mix(in oklab, var(--lift) 28%, transparent));
+}
+.pad[data-moving] .corner::before,
+.pad[data-moving] .corner::after {
+    opacity: 0;
+}
+
+.list {
+    min-width: 0;
+    padding-inline: var(--space-3);
+}
+.listHead {
+    display: flex;
+    min-height: 32px;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-base);
+    font-weight: var(--weight-medium);
+}
+.listHead button {
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-ui);
+    font-weight: var(--weight-regular);
+}
+.list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: arrive var(--duration-considered) var(--ease-enter);
+}
+.list li {
+    min-height: 56px;
+}
+.item {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    gap: var(--space-3);
+    color: inherit;
+    text-decoration: none;
+}
+.item:hover .who > :first-child {
+    text-decoration: underline;
+}
+.small {
+    width: 36px;
+    height: 36px;
+    box-shadow: 0 0 0 0.5px var(--border-strong);
+}
+.who {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 1px;
+    font-size: var(--text-sm);
+}
+.who > :first-child {
+    overflow: hidden;
+    font-weight: var(--weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.who > :last-child {
+    color: var(--text-secondary);
+    font-size: var(--text-ui);
+}
+.who > [data-state='overdue'],
+.who > [data-state='due_today'] {
+    color: var(--color-tinta);
+    font-weight: 600;
+}
+.amount {
+    position: relative;
+    flex: none;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-medium);
+}
+.estimated {
+    display: block;
+    color: var(--text-secondary);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-regular);
+    text-align: end;
+}
+.none {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+}
+@keyframes arrive {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+.root button:focus-visible,
+.root a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+    .head button:hover:not(:disabled) {
+        background: color-mix(in oklab, var(--ink) 8%, transparent);
+        color: var(--ink);
+    }
+    .day:hover .number:not(.day[aria-current] .number) {
+        background: color-mix(in oklab, var(--ink) 8%, transparent);
+    }
+    .day:hover .sticker {
+        transform: translateY(-2px);
+    }
+    .corner:hover::before,
+    .corner:hover::after {
+        width: 30px;
+        height: 30px;
+    }
+}
+@media (max-width: 480px) {
+    .root {
+        overflow-x: clip;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .list ul {
+        animation: none;
+    }
+    .sticker,
+    .corner::before,
+    .corner::after {
+        transition: none;
+    }
+}
+@media (forced-colors: active) {
+    .day[aria-current] .number,
+    .cell[data-on] {
+        outline: 2px solid Highlight;
+    }
+}
