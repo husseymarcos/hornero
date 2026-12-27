@@ -71,6 +71,7 @@ Para crear tu acceso, corré `go run . owner:invite` y abrí el enlace que impri
 
 - [`AGENTS.md`](AGENTS.md): reglas para trabajar en el código.
 - [`docs/COPIAS.md`](docs/COPIAS.md): cómo exportar y restaurar tus datos, y cómo hacer copias de la base.
+- [`docs/AVISOS.md`](docs/AVISOS.md): claves VAPID, activación en el teléfono, horarios, entregas y prueba de avisos.
 - [Issues](https://github.com/husseymarcos/hornero/issues): especificación completa y tareas, en orden.
 
 ## Licencia

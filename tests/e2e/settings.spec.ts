@@ -130,3 +130,38 @@ test.describe('Ajustes a 390 px', () => {
         expect(Array.isArray(data.rates)).toBe(true);
     });
 });
+
+test.describe('Avisos a 390 px', () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test('muestra dispositivos y guarda días y hora', async ({ page }) => {
+        await signInWithInvite(page);
+        await page.goto('/ajustes');
+
+        const section = page.locator('section[aria-labelledby="ajustes-avisos"]');
+        await expect(section.getByRole('heading', { name: 'Avisos', level: 2 })).toBeVisible();
+        await expect(section.getByRole('button', { name: 'Activar avisos' })).toBeVisible();
+        await expect(section.getByRole('button', { name: 'Enviar prueba' })).toBeVisible();
+        await expect(section.getByText('Todavía no hay dispositivos con avisos.')).toBeVisible();
+
+        await section.getByLabel('Días de anticipación').fill('5');
+        await section.getByLabel('Hora').fill('08:30');
+        await section.getByRole('button', { name: 'Guardar avisos' }).click();
+        await expect(page.getByText('Avisos guardados.')).toBeVisible();
+
+        await page.reload();
+        await expect(section.getByLabel('Días de anticipación')).toHaveValue('5');
+        await expect(section.getByLabel('Hora')).toHaveValue('08:30');
+
+        const overflow = await page.evaluate(() => ({
+            documentWidth: document.documentElement.scrollWidth,
+            viewportWidth: document.documentElement.clientWidth,
+        }));
+        expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewportWidth);
+
+        await section.getByLabel('Días de anticipación').fill('3');
+        await section.getByLabel('Hora').fill('09:00');
+        await section.getByRole('button', { name: 'Guardar avisos' }).click();
+        await expect(page.getByText('Avisos guardados.')).toBeVisible();
+    });
+});

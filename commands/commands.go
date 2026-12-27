@@ -8,4 +8,5 @@ var All = []laravel.Command{
 	&OwnerInvite{},
 	&PersistCharges{},
 	&ImportData{},
+	&PushKeys{},
 }

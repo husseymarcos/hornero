@@ -16,6 +16,10 @@ const (
 	ChargeStatusPending = "pending"
 	ChargeStatusPaid    = "paid"
 	ChargeStatusOmitted = "omitted"
+
+	NotifyModeDefault = "default"
+	NotifyModeCustom  = "custom"
+	NotifyModeNone    = "none"
 )
 
 type Payment struct {
@@ -36,6 +40,8 @@ type Payment struct {
 	ShareDenominator  int64      `json:"share_denominator" db:"share_denominator"`
 	AcceptsGlobalCard bool       `json:"accepts_global_card" db:"accepts_global_card"`
 	GlobalChargesIVA  bool       `json:"global_charges_iva" db:"global_charges_iva"`
+	NotifyMode        string     `json:"notify_mode" db:"notify_mode"`
+	NotifyDays        *int64     `json:"notify_days" db:"notify_days"`
 	Status            string     `json:"status" db:",default"`
 	PausedAt          *time.Time `json:"paused_at" db:"paused_at"`
 	EndedAt           *time.Time `json:"ended_at" db:"ended_at"`

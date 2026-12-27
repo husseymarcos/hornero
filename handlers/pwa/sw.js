@@ -311,3 +311,78 @@ self.addEventListener('fetch', (event) => {
             }),
     );
 });
+
+function pushNotification(event) {
+    const fallback = {
+        title: 'Hornero',
+        body: 'Tenés un aviso nuevo.',
+        url: '/',
+    };
+    let data = {};
+    try {
+        const raw = event.data ? event.data.text() : '';
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    data = parsed;
+                }
+            } catch {
+                data = { body: raw };
+            }
+        }
+    } catch {
+        data = {};
+    }
+
+    const title = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : fallback.title;
+    const body = typeof data.body === 'string' && data.body.trim() ? data.body.trim() : fallback.body;
+    let url = fallback.url;
+    if (typeof data.url === 'string' && data.url.startsWith('/') && !data.url.startsWith('//')) {
+        url = data.url;
+    }
+    return {
+        title,
+        options: {
+            body,
+            icon: '/icon-192.png',
+            badge: '/favicon-32x32.png',
+            data: { url },
+        },
+    };
+}
+
+// iOS requires every push event to show a notification, even when the payload
+// is empty or cannot be parsed.
+self.addEventListener('push', (event) => {
+    const { title, options } = pushNotification(event);
+    event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const rawUrl = event.notification.data && event.notification.data.url;
+    const url = typeof rawUrl === 'string' && rawUrl.startsWith('/') && !rawUrl.startsWith('//') ? rawUrl : '/';
+    const target = new URL(url, self.location.origin).href;
+    event.waitUntil(
+        (async () => {
+            const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+            for (const client of windows) {
+                if ('focus' in client) {
+                    try {
+                        const focused = await client.focus();
+                        if (focused && 'navigate' in focused && focused.url !== target) {
+                            await focused.navigate(target);
+                        }
+                        return;
+                    } catch {
+                        // Try another window or open a new one.
+                    }
+                }
+            }
+            if (self.clients.openWindow) {
+                await self.clients.openWindow(target);
+            }
+        })(),
+    );
+});

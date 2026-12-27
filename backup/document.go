@@ -21,9 +21,12 @@ type Document struct {
 }
 
 type Settings struct {
-	IVABps       int64 `json:"iva_bps"`
-	IIBBBps      int64 `json:"iibb_bps"`
-	GananciasBps int64 `json:"ganancias_bps"`
+	IVABps       int64  `json:"iva_bps"`
+	IIBBBps      int64  `json:"iibb_bps"`
+	GananciasBps int64  `json:"ganancias_bps"`
+	NotifyDays   *int64 `json:"notify_days,omitempty"`
+	NotifyHour   *int64 `json:"notify_hour,omitempty"`
+	NotifyMinute *int64 `json:"notify_minute,omitempty"`
 }
 
 type PaymentMethod struct {
@@ -54,6 +57,8 @@ type Payment struct {
 	ShareDenominator  int64      `json:"share_denominator"`
 	AcceptsGlobalCard bool       `json:"accepts_global_card"`
 	GlobalChargesIVA  bool       `json:"global_charges_iva"`
+	NotifyMode        string     `json:"notify_mode,omitempty"`
+	NotifyDays        *int64     `json:"notify_days,omitempty"`
 	Status            string     `json:"status"`
 	PausedAt          *time.Time `json:"paused_at"`
 	EndedAt           *time.Time `json:"ended_at"`

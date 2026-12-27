@@ -41,6 +41,9 @@ func Load(ctx context.Context) (pricing.Rates, error) {
 			IVABps:       DefaultIVABps,
 			IIBBBps:      DefaultIIBBBps,
 			GananciasBps: DefaultGananciasBps,
+			NotifyDays:   models.DefaultNotifyDays,
+			NotifyHour:   models.DefaultNotifyHour,
+			NotifyMinute: models.DefaultNotifyMinute,
 		}
 		if err := model.Create(ctx, &settings); err != nil {
 			return pricing.Rates{}, err

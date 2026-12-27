@@ -11,6 +11,7 @@ import (
 	"app/handlers/dataexports"
 	"app/handlers/home"
 	"app/handlers/invitations"
+	"app/handlers/notifications"
 	"app/handlers/passkeys"
 	"app/handlers/paymentcharges"
 	"app/handlers/paymentends"
@@ -71,6 +72,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 	app.Post("/ajustes/recuperacion", passkeys.RotateRecovery)
 	app.Put("/ajustes/impuestos", taxsettings.Update)
 	app.Post("/ajustes/impuestos/restablecer", taxresets.Store)
+	app.Put("/ajustes/avisos", notifications.UpdateSettings)
+	app.Post("/ajustes/avisos", notifications.Subscribe)
+	app.Post("/ajustes/avisos/prueba", notifications.Test)
+	app.Delete("/ajustes/avisos/{aviso}", notifications.Destroy)
 	app.Post("/ajustes/medios", paymentmethods.Store)
 	app.Post("/ajustes/medios/{medio}/archivo", paymentmethodarchives.Store)
 	app.Delete("/ajustes/medios/{medio}/archivo", paymentmethodarchives.Destroy)

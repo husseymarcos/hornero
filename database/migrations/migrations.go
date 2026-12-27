@@ -16,4 +16,8 @@ var All = []db.Migration{
 	{Name: "2026_12_27_020534_create_payments_table", Run: createPaymentsTable},
 	{Name: "2026_12_27_020535_create_charges_table", Run: createChargesTable},
 	{Name: "2026_12_27_024700_add_charge_history_to_charges_table", Run: addChargeHistoryToChargesTable},
+	{Name: "2026_12_27_041721_add_notification_settings_to_settings_table", Run: addNotificationSettingsToSettingsTable},
+	{Name: "2026_12_27_041722_add_notification_preferences_to_payments_table", Run: addNotificationPreferencesToPaymentsTable},
+	{Name: "2026_12_27_041723_create_push_subscriptions_table", Run: createPushSubscriptionsTable},
+	{Name: "2026_12_27_041724_create_push_deliveries_table", Run: createPushDeliveriesTable},
 }

@@ -55,6 +55,8 @@ type New struct {
 	ShareDenominator  int64
 	AcceptsGlobalCard bool
 	GlobalChargesIVA  bool
+	NotifyMode        string
+	NotifyDays        *int64
 }
 
 type Form struct {
@@ -72,6 +74,8 @@ type Form struct {
 	ShareNumerator    string `json:"propias"`
 	AcceptsGlobalCard bool   `json:"acepta_tarjeta_global"`
 	GlobalChargesIVA  bool   `json:"cobra_iva_tarjeta_global"`
+	NotifyMode        string `json:"aviso"`
+	NotifyDays        string `json:"dias_aviso"`
 }
 
 func (f *Form) Rules(r *web.Request) (validation.Rules, error) {
@@ -219,6 +223,28 @@ func (f *Form) Rules(r *web.Request) (validation.Rules, error) {
 				return nil
 			}),
 		).Label("partes propias"),
+		rule.Field(&f.NotifyMode,
+			rule.Func(func(_ context.Context, field validation.Field) error {
+				switch strings.TrimSpace(field.String()) {
+				case "", models.NotifyModeDefault, models.NotifyModeCustom, models.NotifyModeNone:
+					return nil
+				default:
+					return field.Fail("Elegí cuándo avisar.")
+				}
+			}),
+		).Label("avisos"),
+		rule.Field(&f.NotifyDays,
+			rule.Func(func(_ context.Context, field validation.Field) error {
+				if strings.TrimSpace(f.NotifyMode) != models.NotifyModeCustom {
+					return nil
+				}
+				value, err := strconv.Atoi(strings.TrimSpace(field.String()))
+				if err != nil || value < 0 || value > int(models.MaxNotifyDays) {
+					return field.Fail("Elegí entre 0 y 14 días de anticipación.")
+				}
+				return nil
+			}),
+		).Label("días de aviso"),
 	), nil
 }
 
@@ -256,6 +282,19 @@ func (f *Form) ToNew() (New, error) {
 
 	acceptsGlobal := f.AcceptsGlobalCard && taxType == pricing.TaxExterior
 	chargesIVA := f.GlobalChargesIVA && taxType == pricing.TaxExterior
+	notifyMode := strings.TrimSpace(f.NotifyMode)
+	if notifyMode == "" {
+		notifyMode = models.NotifyModeDefault
+	}
+	var notifyDays *int64
+	if notifyMode == models.NotifyModeCustom {
+		value, err := strconv.Atoi(strings.TrimSpace(f.NotifyDays))
+		if err != nil {
+			return New{}, err
+		}
+		days := int64(value)
+		notifyDays = &days
+	}
 
 	return New{
 		Name:              strings.TrimSpace(f.Name),
@@ -272,6 +311,8 @@ func (f *Form) ToNew() (New, error) {
 		ShareDenominator:  int64(shareDenominatorOrDefault(f.ShareDenominator)),
 		AcceptsGlobalCard: acceptsGlobal,
 		GlobalChargesIVA:  chargesIVA,
+		NotifyMode:        notifyMode,
+		NotifyDays:        notifyDays,
 	}, nil
 }
 
