@@ -22,5 +22,6 @@ func Show(r *web.Request) *web.Response {
 		"monthSummary":  view.MonthSummary,
 		"pendingReview": view.PendingReview,
 		"calendar":      view.Calendar,
+		"savings":       view.Savings,
 	})
 }

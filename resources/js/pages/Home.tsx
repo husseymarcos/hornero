@@ -40,6 +40,11 @@ interface PendingReviewView {
     count: number;
 }
 
+interface SavingsView {
+    total_cents: number;
+    total: string;
+}
+
 interface CalendarView {
     month: string;
     charges: CalendarCharge[];
@@ -56,6 +61,7 @@ interface Props {
     monthSummary?: MonthSummaryView | null;
     pendingReview?: PendingReviewView | null;
     calendar?: CalendarView | null;
+    savings?: SavingsView | null;
     status?: string | null;
 }
 
@@ -73,6 +79,7 @@ export default function Home({
     monthSummary = null,
     pendingReview = null,
     calendar = null,
+    savings = null,
     status = null,
 }: Props) {
     const [navigating, setNavigating] = useState(false);
@@ -189,6 +196,21 @@ export default function Home({
                         </Notice>
                     ) : null}
                 </section>
+
+                {savings && savings.total_cents > 0 ? (
+                    <Link
+                        href="/pagos"
+                        aria-label={`Ahorro posible este mes: ${savings.total}. Ver pagos.`}
+                        className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border-2 border-borde bg-papel px-4 py-3 hover:bg-tinta/5 active:bg-tinta/10"
+                    >
+                        <span className="min-w-0 text-base break-words text-tinta [overflow-wrap:anywhere]">
+                            Ahorro posible este mes: <strong className="font-bold">{savings.total}</strong>
+                        </span>
+                        <span aria-hidden="true" className="shrink-0 text-xl font-bold text-tinta">
+                            →
+                        </span>
+                    </Link>
+                ) : null}
 
                 {pendingReview && pendingReview.count > 0 ? (
                     <Link

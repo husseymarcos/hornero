@@ -33,6 +33,23 @@ interface PaymentMethod {
     created_at?: string;
 }
 
+interface PerceptionCharge {
+    charge_id: number;
+    payment_id: number;
+    payment_name: string;
+    paid_on: string;
+    due_date: string;
+    amount_cents: number;
+    amount: string;
+}
+
+interface PerceptionYear {
+    year: number;
+    total_cents: number;
+    total: string;
+    charges: PerceptionCharge[];
+}
+
 interface Props {
     passkeys?: Passkey[];
     hasRecoveryCode?: boolean;
@@ -41,6 +58,18 @@ interface Props {
     taxes?: TaxRates;
     taxDefaults?: TaxRates;
     paymentMethods?: PaymentMethod[];
+    percepciones?: PerceptionYear[];
+}
+
+function formatDate(value: string) {
+    if (!value) {
+        return '';
+    }
+    const [year, month, day] = value.split('-');
+    if (!year || !month || !day) {
+        return value;
+    }
+    return `${day}/${month}/${year}`;
 }
 
 const defaultTaxes: TaxRates = { iva: '21', iibb: '2', ganancias: '30' };
@@ -87,6 +116,7 @@ export default function Settings({
     taxes = defaultTaxes,
     taxDefaults = defaultTaxes,
     paymentMethods = [],
+    percepciones = [],
 }: Props) {
     const [passkeyName, setPasskeyName] = useState('');
     const [error, setError] = useState('');
@@ -342,6 +372,61 @@ export default function Settings({
                             )}
                         </div>
                     </form>
+                </section>
+
+                <section
+                    aria-labelledby="ajustes-percepciones"
+                    className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+                >
+                    <div className="flex flex-col gap-1">
+                        <h2 id="ajustes-percepciones" className="text-lg font-bold text-tinta">
+                            Percepciones de Ganancias
+                        </h2>
+                        <p className="text-sm text-tinta-suave">
+                            Total confirmado por año, según la fecha de pago. Los estimados no suman.
+                        </p>
+                    </div>
+
+                    {percepciones.length === 0 ? (
+                        <p className="text-sm text-tinta-suave">Todavía no hay percepciones confirmadas.</p>
+                    ) : (
+                        <ul className="flex flex-col gap-3">
+                            {percepciones.map((perception) => (
+                                <li
+                                    key={perception.year}
+                                    className="flex flex-col gap-2 rounded-xl border-2 border-borde p-3"
+                                >
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                        <h3 className="text-base font-bold text-tinta">{perception.year}</h3>
+                                        <p className="text-xl font-bold text-tinta">{perception.total}</p>
+                                    </div>
+                                    <ul className="flex flex-col divide-y divide-borde/50 rounded-lg border border-borde">
+                                        {perception.charges.map((charge) => (
+                                            <li
+                                                key={charge.charge_id}
+                                                className="flex flex-wrap items-baseline justify-between gap-2 px-3 py-2 text-sm"
+                                            >
+                                                <span className="min-w-0 break-words text-tinta [overflow-wrap:anywhere]">
+                                                    {charge.payment_name || 'Cobro'}
+                                                    <span className="block text-tinta-suave">
+                                                        Pagado el {formatDate(charge.paid_on)}
+                                                    </span>
+                                                </span>
+                                                <span className="shrink-0 font-semibold text-tinta">
+                                                    {charge.amount}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+
+                    <Notice tone="info" title="Posible devolución">
+                        Es una percepción a cuenta: puede que puedas recuperarla, pero no es automático. El trámite se
+                        hace en ARCA.
+                    </Notice>
                 </section>
 
                 <section

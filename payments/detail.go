@@ -105,6 +105,7 @@ type DetailProps struct {
 	Advance     *AdvanceView      `json:"advance"`
 	History     []ChargeItem      `json:"history"`
 	Today       string            `json:"today"`
+	Comparison  *ComparisonView   `json:"comparison"`
 }
 
 func Detail(ctx context.Context, payment *models.Payment) (DetailProps, error) {
@@ -126,6 +127,10 @@ func Detail(ctx context.Context, payment *models.Payment) (DetailProps, error) {
 	}
 
 	priceEstimate, err := estimatePayment(ctx, payment, pctx, method)
+	if err != nil {
+		return DetailProps{}, err
+	}
+	comparison, err := comparisonForPayment(payment, method, pctx)
 	if err != nil {
 		return DetailProps{}, err
 	}
@@ -246,6 +251,7 @@ func Detail(ctx context.Context, payment *models.Payment) (DetailProps, error) {
 		Advance:     advance,
 		History:     history,
 		Today:       today.String(),
+		Comparison:  comparison,
 	}, nil
 }
 
