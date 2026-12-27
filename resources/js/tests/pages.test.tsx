@@ -244,6 +244,10 @@ describe('páginas', () => {
         expect(html).toContain('Código de recuperación');
         expect(html).toContain('Generar código nuevo');
         expect(html).toContain('Cerrar sesión');
+        expect(html).toContain('Tus datos');
+        expect(html).toContain('Descargar mis datos');
+        expect(html).toContain('/ajustes/datos');
+        expect(html).toContain('data:import');
         expect(html).toContain('Atención');
     });
 

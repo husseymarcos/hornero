@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/dataexports"
 	"app/handlers/home"
 	"app/handlers/invitations"
 	"app/handlers/passkeys"
@@ -58,6 +59,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	app.Post("/pagos/{pago}/cobros/{cobro}/omitido", paymentcharges.Omit)
 	app.Delete("/pagos/{pago}/cobros/{cobro}/estado", paymentcharges.Undo)
 	app.Get("/ajustes", settings.Show).Name("settings")
+	app.Get("/ajustes/datos", dataexports.Show).Name("settings.data")
 	app.Post("/salir", sessions.Destroy)
 	app.Post("/ajustes/passkeys/opciones", passkeys.Options)
 	app.Post("/ajustes/passkeys", passkeys.Store)

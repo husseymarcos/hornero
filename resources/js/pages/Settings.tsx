@@ -574,6 +574,31 @@ export default function Settings({
                     </div>
                 </section>
 
+                <section
+                    aria-labelledby="ajustes-datos"
+                    className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+                >
+                    <div className="flex flex-col gap-1">
+                        <h2 id="ajustes-datos" className="text-lg font-bold text-tinta">
+                            Tus datos
+                        </h2>
+                        <p className="text-sm text-tinta-suave">
+                            Descargá una copia en JSON de tus ajustes, medios de pago, pagos, cobros y cotizaciones.
+                        </p>
+                    </div>
+                    <a
+                        href="/ajustes/datos"
+                        download="hornero-datos.json"
+                        className={buttonClassName({ variant: 'secondary', className: 'w-full sm:w-auto' })}
+                    >
+                        Descargar mis datos
+                    </a>
+                    <p className="text-sm text-tinta-suave">
+                        La copia no incluye passkeys, códigos de recuperación ni sesiones. Para restaurarla en una
+                        instalación vacía se usa el comando data:import.
+                    </p>
+                </section>
+
                 <Notice tone="warning">
                     Los montos son estimaciones y no son asesoramiento impositivo. Las alícuotas cambian: comparalas
                     siempre con tu resumen.

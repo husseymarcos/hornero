@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 import { expect, test } from '@playwright/test';
 
 import { signInWithInvite } from './helpers';
@@ -66,5 +68,28 @@ test.describe('Ajustes a 390 px', () => {
 
         await page.goto('/ajustes');
         await expect(methods.getByRole('listitem').filter({ hasText: cardName })).toContainText('Archivado');
+    });
+
+    test('descarga mis datos como JSON desde Ajustes', async ({ page }) => {
+        await signInWithInvite(page);
+        await page.goto('/ajustes');
+
+        const downloadEvent = page.waitForEvent('download');
+        await page.getByRole('link', { name: 'Descargar mis datos' }).click();
+        const download = await downloadEvent;
+        expect(download.suggestedFilename()).toMatch(/\.json$/);
+
+        const path = await download.path();
+        expect(path).not.toBeNull();
+        const data = JSON.parse(await readFile(path!, 'utf8'));
+        expect(data.format_version).toBe(1);
+        expect(typeof data.exported_at).toBe('string');
+        expect(Number.isInteger(data.settings.iva_bps)).toBe(true);
+        expect(Number.isInteger(data.settings.iibb_bps)).toBe(true);
+        expect(Number.isInteger(data.settings.ganancias_bps)).toBe(true);
+        expect(Array.isArray(data.payment_methods)).toBe(true);
+        expect(Array.isArray(data.payments)).toBe(true);
+        expect(Array.isArray(data.charges)).toBe(true);
+        expect(Array.isArray(data.rates)).toBe(true);
     });
 });
