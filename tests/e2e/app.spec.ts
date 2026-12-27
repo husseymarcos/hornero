@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { signInWithInvite } from './helpers';
+
 const sizes = [
     { name: 'iPhone 390×844', width: 390, height: 844 },
     { name: 'escritorio 1280×800', width: 1280, height: 800 },
@@ -17,6 +19,7 @@ for (const size of sizes) {
 
         for (const current of pages) {
             test(`${current.path} no desborda ni tapa contenido`, async ({ page }) => {
+                await signInWithInvite(page);
                 await page.goto(current.path);
 
                 await expect(page.locator('html')).toHaveAttribute('lang', 'es-AR');
@@ -71,6 +74,7 @@ for (const size of sizes) {
 }
 
 test('se recorre con teclado y el foco siempre se ve', async ({ page }) => {
+    await signInWithInvite(page);
     for (const current of pages) {
         await page.goto(current.path);
         const seen: string[] = [];
@@ -107,6 +111,7 @@ test('se recorre con teclado y el foco siempre se ve', async ({ page }) => {
 });
 
 test('el enlace para saltar al contenido aparece al enfocarse', async ({ page }) => {
+    await signInWithInvite(page);
     await page.goto('/');
     const skip = page.getByRole('link', { name: 'Saltar al contenido' });
     expect((await skip.boundingBox())?.width ?? 0).toBeLessThan(10);
@@ -116,6 +121,7 @@ test('el enlace para saltar al contenido aparece al enfocarse', async ({ page })
 });
 
 test('el formulario de Agregar se completa con teclado', async ({ page }) => {
+    await signInWithInvite(page);
     await page.goto('/agregar');
 
     await page.getByLabel(/Nombre/).fill('Alquiler');
@@ -127,6 +133,7 @@ test('el formulario de Agregar se completa con teclado', async ({ page }) => {
 });
 
 test('respeta prefers-reduced-motion', async ({ page }) => {
+    await signInWithInvite(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
 

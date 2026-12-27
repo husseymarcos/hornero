@@ -56,7 +56,12 @@ go run . migrate
 go run .
 ```
 
-Abrí <http://127.0.0.1:8000>; `GET /up` responde 200. La base SQLite queda en `storage/database.sqlite`.
+Abrí <http://localhost:8000>; `GET /up` responde 200. La base SQLite queda en `storage/database.sqlite`.
+
+Para crear tu acceso, corré `go run . owner:invite` y abrí el enlace que imprime en el mismo origen (`localhost:8000`). El enlace sirve una sola vez y vence en 15 minutos.
+
+- Para entrar hace falta una passkey (Face ID, Touch ID o llave de seguridad).
+- Si perdés tus passkeys, guardá el código de recuperación que se muestra una sola vez al registrar la primera.
 
 - Para reiniciar la base: borrá `storage/database.sqlite*` y corré `go run . migrate`.
 - Con la CLI instalada, `laravel dev` levanta la app, el worker y Vite con recarga en caliente.
