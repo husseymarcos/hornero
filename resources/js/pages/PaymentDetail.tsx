@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Button, { ButtonLink } from '../components/Button';
 import Field from '../components/Field';
 import Notice from '../components/Notice';
+import { useOffline } from '../offline';
 import AppLayout from '../layouts/AppLayout';
 
 export interface PriceView {
@@ -178,6 +179,7 @@ interface PayFormProps {
 }
 
 function PayForm({ action, isLocalUSD, defaults, submitLabel, showOmit, onOmit, busyOmit }: PayFormProps) {
+    const { offline } = useOffline();
     const form = useForm({
         fecha_pago: defaults.fecha_pago,
         importe: defaults.importe,
@@ -189,6 +191,9 @@ function PayForm({ action, isLocalUSD, defaults, submitLabel, showOmit, onOmit, 
 
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (offline) {
+            return;
+        }
         form.post(action, { preserveScroll: true });
     }
 
@@ -254,7 +259,7 @@ function PayForm({ action, isLocalUSD, defaults, submitLabel, showOmit, onOmit, 
             />
 
             <div className="flex flex-col gap-2 sm:flex-row">
-                <Button type="submit" className="flex-1" disabled={form.processing}>
+                <Button type="submit" className="flex-1" disabled={form.processing || offline}>
                     {form.processing ? 'Guardando…' : submitLabel}
                 </Button>
                 {showOmit && onOmit ? (
@@ -263,20 +268,27 @@ function PayForm({ action, isLocalUSD, defaults, submitLabel, showOmit, onOmit, 
                         variant="secondary"
                         className="flex-1"
                         onClick={onOmit}
-                        disabled={busyOmit || form.processing}
+                        disabled={busyOmit || form.processing || offline}
                     >
                         {busyOmit ? 'Omitiendo…' : 'Omitir'}
                     </Button>
                 ) : null}
             </div>
+            {offline ? (
+                <p className="text-sm text-tinta-suave">Sin conexión. Para confirmar o cambiar, volvé a conectarte.</p>
+            ) : null}
         </form>
     );
 }
 
 function PendingCharge({ paymentId, item }: { paymentId: number; item: ChargeItem }) {
     const [busy, setBusy] = useState(false);
+    const { offline } = useOffline();
 
     function omit() {
+        if (offline) {
+            return;
+        }
         setBusy(true);
         router.post(
             `/pagos/${paymentId}/cobros/${item.id}/omitido`,
@@ -323,8 +335,12 @@ function PendingCharge({ paymentId, item }: { paymentId: number; item: ChargeIte
 function HistoryCharge({ paymentId, item }: { paymentId: number; item: ChargeItem }) {
     const [confirming, setConfirming] = useState(false);
     const [busy, setBusy] = useState(false);
+    const { offline } = useOffline();
 
     function undo() {
+        if (offline) {
+            return;
+        }
         setBusy(true);
         router.delete(`/pagos/${paymentId}/cobros/${item.id}/estado`, {
             preserveScroll: true,
@@ -410,7 +426,7 @@ function HistoryCharge({ paymentId, item }: { paymentId: number; item: ChargeIte
                 <div className="flex flex-col gap-3 rounded-xl border-2 border-borde bg-papel p-3">
                     <p className="text-sm text-tinta">¿Volver a pendiente este cobro?</p>
                     <div className="flex flex-col gap-2 sm:flex-row">
-                        <Button variant="secondary" onClick={undo} disabled={busy}>
+                        <Button variant="secondary" onClick={undo} disabled={busy || offline}>
                             {busy ? 'Deshaciendo…' : 'Sí, deshacer'}
                         </Button>
                         <Button variant="secondary" onClick={() => setConfirming(false)} disabled={busy}>
@@ -419,7 +435,7 @@ function HistoryCharge({ paymentId, item }: { paymentId: number; item: ChargeIte
                     </div>
                 </div>
             ) : (
-                <Button variant="secondary" onClick={() => setConfirming(true)}>
+                <Button variant="secondary" onClick={() => setConfirming(true)} disabled={offline}>
                     Deshacer
                 </Button>
             )}
@@ -439,6 +455,7 @@ export default function PaymentDetail({
     errors,
 }: Props) {
     const pageError = errors?.cobro;
+    const { offline } = useOffline();
 
     return (
         <AppLayout active="inicio">
@@ -547,7 +564,12 @@ export default function PaymentDetail({
                     </dl>
 
                     <div className="flex flex-wrap gap-2">
-                        <ButtonLink href={`/pagos/${payment.id}/editar`} variant="secondary" className="flex-1">
+                        <ButtonLink
+                            href={`/pagos/${payment.id}/editar`}
+                            variant="secondary"
+                            className="flex-1"
+                            disabled={offline}
+                        >
                             Editar
                         </ButtonLink>
                     </div>

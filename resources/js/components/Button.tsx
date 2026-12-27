@@ -48,10 +48,33 @@ interface ButtonLinkProps {
     variant?: ButtonVariant;
     size?: ButtonSize;
     className?: string;
+    disabled?: boolean;
     children: ReactNode;
 }
 
-export function ButtonLink({ href, variant = 'primary', size = 'md', className, children }: ButtonLinkProps) {
+export function ButtonLink({
+    href,
+    variant = 'primary',
+    size = 'md',
+    className,
+    disabled = false,
+    children,
+}: ButtonLinkProps) {
+    if (disabled) {
+        return (
+            <span
+                aria-disabled="true"
+                className={buttonClassName({
+                    variant,
+                    size,
+                    className: ['pointer-events-none opacity-50', className].filter(Boolean).join(' '),
+                })}
+            >
+                {children}
+            </span>
+        );
+    }
+
     return (
         <Link href={href} className={buttonClassName({ variant, size, className })}>
             {children}

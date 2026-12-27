@@ -436,6 +436,8 @@ func TestAllRoutesArePrivateExceptThePublicAccessRoutes(t *testing.T) {
 	}
 	allowed := map[string]bool{
 		"/up":                          true,
+		"/manifest.webmanifest":        true,
+		"/sw.js":                       true,
 		"/entrar":                      true,
 		"/entrar/opciones":             true,
 		"/entrar/verificar":            true,
@@ -475,6 +477,8 @@ func TestAllRoutesArePrivateExceptThePublicAccessRoutes(t *testing.T) {
 	// Public assets and health stay reachable, while private routes redirect.
 	client.Get("/up").AssertOK()
 	client.Get("/favicon.svg").AssertOK()
+	client.Get("/manifest.webmanifest").AssertOK()
+	client.Get("/sw.js").AssertOK()
 	client.Get("/").AssertRedirect("/entrar")
 	client.WithHeader("Accept", "application/json").Get("/").AssertUnauthorized()
 }

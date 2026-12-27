@@ -6,6 +6,7 @@ import EmptyState from '../components/EmptyState';
 import Notice from '../components/Notice';
 import { ReceiptIcon } from '../components/icons';
 import AppLayout from '../layouts/AppLayout';
+import { useOffline } from '../offline';
 
 export interface PaymentItem {
     id: number;
@@ -74,14 +75,21 @@ const groups = [
 
 export default function Payments({ payments = [], pendingCharges = [], status = null, errors }: Props) {
     const [busy, setBusy] = useState<string | null>(null);
+    const { offline } = useOffline();
 
     function pause(item: PaymentItem) {
+        if (offline) {
+            return;
+        }
         const key = `${item.id}:pause`;
         setBusy(key);
         router.post(`/pagos/${item.id}/pausa`, {}, { preserveScroll: true, onFinish: () => setBusy(null) });
     }
 
     function resume(item: PaymentItem) {
+        if (offline) {
+            return;
+        }
         const key = `${item.id}:resume`;
         setBusy(key);
         router.delete(`/pagos/${item.id}/pausa`, {
@@ -91,12 +99,18 @@ export default function Payments({ payments = [], pendingCharges = [], status = 
     }
 
     function end(item: PaymentItem) {
+        if (offline) {
+            return;
+        }
         const key = `${item.id}:end`;
         setBusy(key);
         router.post(`/pagos/${item.id}/fin`, {}, { preserveScroll: true, onFinish: () => setBusy(null) });
     }
 
     function remove(item: PaymentItem) {
+        if (offline) {
+            return;
+        }
         const key = `${item.id}:delete`;
         setBusy(key);
         router.delete(`/pagos/${item.id}`, {
@@ -170,12 +184,16 @@ export default function Payments({ payments = [], pendingCharges = [], status = 
                         icon={<ReceiptIcon className="size-7" />}
                         title="Todavía no hay pagos"
                         description="Agregá tu primer pago fijo para ver cuánto falta este mes y cuánto sale con impuestos."
-                        action={<ButtonLink href="/agregar">Agregar pago</ButtonLink>}
+                        action={
+                            <ButtonLink href="/agregar" disabled={offline}>
+                                Agregar pago
+                            </ButtonLink>
+                        }
                     />
                 ) : (
                     <>
                         <div>
-                            <ButtonLink href="/agregar" className="w-full sm:w-auto">
+                            <ButtonLink href="/agregar" className="w-full sm:w-auto" disabled={offline}>
                                 Agregar pago
                             </ButtonLink>
                         </div>
@@ -282,6 +300,7 @@ export default function Payments({ payments = [], pendingCharges = [], status = 
                                                             href={`/pagos/${item.id}/editar`}
                                                             variant="secondary"
                                                             className="flex-1"
+                                                            disabled={offline}
                                                         >
                                                             Editar
                                                         </ButtonLink>
@@ -290,7 +309,7 @@ export default function Payments({ payments = [], pendingCharges = [], status = 
                                                                 variant="secondary"
                                                                 className="flex-1"
                                                                 onClick={() => pause(item)}
-                                                                disabled={busy !== null}
+                                                                disabled={busy !== null || offline}
                                                                 aria-label={`Pausar ${item.name}`}
                                                             >
                                                                 {busy === `${item.id}:pause` ? 'Pausando…' : 'Pausar'}
@@ -301,7 +320,7 @@ export default function Payments({ payments = [], pendingCharges = [], status = 
                                                                 variant="secondary"
                                                                 className="flex-1"
                                                                 onClick={() => resume(item)}
-                                                                disabled={busy !== null}
+                                                                disabled={busy !== null || offline}
                                                                 aria-label={`Reanudar ${item.name}`}
                                                             >
                                                                 {busy === `${item.id}:resume`
@@ -314,7 +333,7 @@ export default function Payments({ payments = [], pendingCharges = [], status = 
                                                                 variant="secondary"
                                                                 className="flex-1"
                                                                 onClick={() => end(item)}
-                                                                disabled={busy !== null}
+                                                                disabled={busy !== null || offline}
                                                                 aria-label={`Terminar ${item.name}`}
                                                             >
                                                                 {busy === `${item.id}:end` ? 'Terminando…' : 'Terminar'}
@@ -325,7 +344,7 @@ export default function Payments({ payments = [], pendingCharges = [], status = 
                                                                 variant="danger"
                                                                 className="flex-1"
                                                                 onClick={() => remove(item)}
-                                                                disabled={busy !== null}
+                                                                disabled={busy !== null || offline}
                                                                 aria-label={`Borrar ${item.name}`}
                                                             >
                                                                 {busy === `${item.id}:delete` ? 'Borrando…' : 'Borrar'}

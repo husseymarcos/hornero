@@ -19,6 +19,7 @@ import (
 	"app/handlers/paymentpauses"
 	"app/handlers/paymentpreviews"
 	"app/handlers/payments"
+	"app/handlers/pwa"
 	"app/handlers/recovery"
 	"app/handlers/sessions"
 	"app/handlers/settings"
@@ -27,6 +28,9 @@ import (
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/manifest.webmanifest", pwa.Manifest)
+	route.Get("/sw.js", pwa.ServiceWorker)
+
 	route.Get("/entrar", sessions.Show).Name("login").Middleware(auth.RedirectIfAuthenticated{})
 	route.Post("/entrar/opciones", sessions.Options)
 	route.Post("/entrar/verificar", sessions.Verify)

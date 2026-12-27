@@ -1,7 +1,10 @@
 import { Link } from '@inertiajs/react';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 
+import OfflineBanner from '../components/OfflineBanner';
 import { HomeIcon, PlusIcon, SettingsIcon } from '../components/icons';
+import { requestOfflineCopy, useOffline } from '../offline';
 
 type Section = 'inicio' | 'agregar' | 'ajustes';
 
@@ -17,6 +20,14 @@ interface AppLayoutProps {
 }
 
 export default function AppLayout({ active, children }: AppLayoutProps) {
+    const { offline } = useOffline();
+
+    useEffect(() => {
+        if (!offline) {
+            requestOfflineCopy();
+        }
+    }, [offline]);
+
     return (
         <div className="flex min-h-dvh flex-col bg-papel text-tinta">
             <a
@@ -37,6 +48,7 @@ export default function AppLayout({ active, children }: AppLayoutProps) {
                 id="contenido"
                 className="mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8"
             >
+                <OfflineBanner />
                 {children}
             </main>
 

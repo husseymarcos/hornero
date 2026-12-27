@@ -7,6 +7,7 @@ import Field from './Field';
 import Notice from './Notice';
 import Select from './Select';
 import { AlertCircleIcon } from './icons';
+import { useOffline } from '../offline';
 
 export interface PaymentMethodOption {
     id: number;
@@ -113,6 +114,7 @@ export default function PaymentForm({
     const [previewLoading, setPreviewLoading] = useState(false);
     const requestId = useRef(0);
     const hasMounted = useRef(false);
+    const { offline } = useOffline();
 
     const previewFields = [
         form.data.monto,
@@ -136,6 +138,10 @@ export default function PaymentForm({
         if (!amount) {
             setPreview(null);
             setPreviewError(false);
+            setPreviewLoading(false);
+            return;
+        }
+        if (offline) {
             setPreviewLoading(false);
             return;
         }
@@ -191,7 +197,7 @@ export default function PaymentForm({
 
         return () => window.clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, previewFields);
+    }, [...previewFields, offline]);
 
     function handleCurrencyChange(currency: string) {
         if (taxTypeTouched) {
@@ -207,6 +213,9 @@ export default function PaymentForm({
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (offline) {
+            return;
+        }
         if (paymentId) {
             form.put(`/pagos/${paymentId}`, { preserveScroll: true });
         } else {
@@ -425,9 +434,12 @@ export default function PaymentForm({
                 </Notice>
             ) : null}
 
-            <Button type="submit" className="mt-1" disabled={form.processing}>
+            <Button type="submit" className="mt-1" disabled={form.processing || offline}>
                 {form.processing ? 'Guardando…' : 'Guardar pago'}
             </Button>
+            {offline ? (
+                <p className="text-sm text-tinta-suave">Sin conexión. Para guardar, volvé a conectarte.</p>
+            ) : null}
         </form>
     );
 }

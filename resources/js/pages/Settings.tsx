@@ -7,6 +7,7 @@ import Field from '../components/Field';
 import Notice from '../components/Notice';
 import Select from '../components/Select';
 import AppLayout from '../layouts/AppLayout';
+import { clearOfflineCopies, shouldShowIosInstallHelp, useOffline } from '../offline';
 import { createPasskey, deletePasskey, errorMessage } from '../passkeys';
 
 interface Passkey {
@@ -95,6 +96,8 @@ export default function Settings({
     const [confirmingReset, setConfirmingReset] = useState(false);
     const [resetting, setResetting] = useState(false);
     const [archivingId, setArchivingId] = useState<number | null>(null);
+    const { offline } = useOffline();
+    const showInstallHelp = shouldShowIosInstallHelp();
 
     const taxForm = useForm<TaxRates>({
         iva: taxes.iva,
@@ -110,6 +113,9 @@ export default function Settings({
     });
 
     async function handleAddPasskey() {
+        if (offline) {
+            return;
+        }
         setBusy('add');
         setError('');
         setNotice('');
@@ -130,6 +136,9 @@ export default function Settings({
     }
 
     async function handleDeletePasskey(id: number) {
+        if (offline) {
+            return;
+        }
         setBusy('delete');
         setError('');
         setNotice('');
@@ -146,10 +155,16 @@ export default function Settings({
 
     function handleSaveTaxes(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (offline) {
+            return;
+        }
         taxForm.put('/ajustes/impuestos', { preserveScroll: true });
     }
 
     function handleResetTaxes() {
+        if (offline) {
+            return;
+        }
         setResetting(true);
         router.post(
             '/ajustes/impuestos/restablecer',
@@ -169,6 +184,9 @@ export default function Settings({
 
     function handleCreatePaymentMethod(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (offline) {
+            return;
+        }
         methodForm.post('/ajustes/medios', {
             preserveScroll: true,
             onSuccess: () => methodForm.resetAndClearErrors(),
@@ -184,6 +202,9 @@ export default function Settings({
     }
 
     function handleArchive(method: PaymentMethod) {
+        if (offline) {
+            return;
+        }
         setArchivingId(method.id);
         if (method.archived_at) {
             router.delete(`/ajustes/medios/${method.id}/archivo`, {
@@ -213,6 +234,20 @@ export default function Settings({
                         Tu acceso, impuestos, medios de pago, avisos y copia de tus datos.
                     </p>
                 </header>
+
+                {showInstallHelp ? (
+                    <section
+                        aria-labelledby="ajustes-instalar"
+                        className="flex flex-col gap-2 rounded-2xl border-2 border-borde bg-acento/20 p-4 sm:p-5"
+                    >
+                        <h2 id="ajustes-instalar" className="text-lg font-bold text-tinta">
+                            Instalar en el iPhone
+                        </h2>
+                        <p className="text-sm text-tinta">
+                            Tocá Compartir y después “Agregar a inicio” para abrir Hornero desde la pantalla de inicio.
+                        </p>
+                    </section>
+                ) : null}
 
                 {recoveryCode ? (
                     <Notice tone="warning" title="Guardá este código de recuperación">
@@ -309,7 +344,7 @@ export default function Settings({
                         </ul>
 
                         <div className="flex flex-col gap-3">
-                            <Button type="submit" disabled={taxForm.processing || resetting}>
+                            <Button type="submit" disabled={taxForm.processing || resetting || offline}>
                                 {taxForm.processing ? 'Guardando…' : 'Guardar impuestos'}
                             </Button>
                             {confirmingReset ? (
@@ -319,7 +354,11 @@ export default function Settings({
                                         Ganancias {taxDefaults.ganancias} %.
                                     </p>
                                     <div className="flex flex-col gap-2 sm:flex-row">
-                                        <Button variant="secondary" onClick={handleResetTaxes} disabled={resetting}>
+                                        <Button
+                                            variant="secondary"
+                                            onClick={handleResetTaxes}
+                                            disabled={resetting || offline}
+                                        >
                                             {resetting ? 'Restableciendo…' : 'Sí, volver'}
                                         </Button>
                                         <Button
@@ -335,7 +374,7 @@ export default function Settings({
                                 <Button
                                     variant="secondary"
                                     onClick={() => setConfirmingReset(true)}
-                                    disabled={taxForm.processing || resetting}
+                                    disabled={taxForm.processing || resetting || offline}
                                 >
                                     Volver a los valores iniciales
                                 </Button>
@@ -383,7 +422,7 @@ export default function Settings({
                                         variant="secondary"
                                         className="w-full sm:w-auto"
                                         onClick={() => handleArchive(method)}
-                                        disabled={archivingId !== null}
+                                        disabled={archivingId !== null || offline}
                                         aria-label={`${method.archived_at ? 'Reactivar' : 'Archivar'} ${method.name}`}
                                     >
                                         {archivingId === method.id
@@ -475,7 +514,7 @@ export default function Settings({
                             </>
                         ) : null}
 
-                        <Button type="submit" disabled={methodForm.processing}>
+                        <Button type="submit" disabled={methodForm.processing || offline}>
                             {methodForm.processing ? 'Agregando…' : 'Agregar medio de pago'}
                         </Button>
                     </form>
@@ -517,7 +556,7 @@ export default function Settings({
                                         <Button
                                             variant="danger"
                                             onClick={() => handleDeletePasskey(passkey.id)}
-                                            disabled={!canDelete || busy !== null}
+                                            disabled={!canDelete || busy !== null || offline}
                                             aria-label={`Borrar ${passkey.name}`}
                                         >
                                             Borrar
@@ -541,7 +580,7 @@ export default function Settings({
                             maxLength={60}
                             hint="Opcional. Te ayuda a reconocer la passkey."
                         />
-                        <Button variant="secondary" onClick={handleAddPasskey} disabled={busy !== null}>
+                        <Button variant="secondary" onClick={handleAddPasskey} disabled={busy !== null || offline}>
                             {busy === 'add' ? 'Agregando…' : 'Agregar passkey'}
                         </Button>
                     </div>
@@ -555,7 +594,11 @@ export default function Settings({
                         </p>
                         <Form action="/ajustes/recuperacion" method="post">
                             {({ processing }) => (
-                                <Button type="submit" variant="secondary" disabled={processing || busy !== null}>
+                                <Button
+                                    type="submit"
+                                    variant="secondary"
+                                    disabled={processing || busy !== null || offline}
+                                >
                                     {processing ? 'Generando…' : 'Generar código nuevo'}
                                 </Button>
                             )}
@@ -563,14 +606,21 @@ export default function Settings({
                     </div>
 
                     <div className="border-t border-borde/50 pt-4">
-                        <Link
-                            href="/salir"
-                            method="post"
-                            as="button"
-                            className={buttonClassName({ variant: 'secondary' })}
-                        >
-                            Cerrar sesión
-                        </Link>
+                        {offline ? (
+                            <Button variant="secondary" disabled>
+                                Cerrar sesión
+                            </Button>
+                        ) : (
+                            <Link
+                                href="/salir"
+                                method="post"
+                                as="button"
+                                onClick={clearOfflineCopies}
+                                className={buttonClassName({ variant: 'secondary' })}
+                            >
+                                Cerrar sesión
+                            </Link>
+                        )}
                     </div>
                 </section>
 
@@ -586,13 +636,25 @@ export default function Settings({
                             Descargá una copia en JSON de tus ajustes, medios de pago, pagos, cobros y cotizaciones.
                         </p>
                     </div>
-                    <a
-                        href="/ajustes/datos"
-                        download="hornero-datos.json"
-                        className={buttonClassName({ variant: 'secondary', className: 'w-full sm:w-auto' })}
-                    >
-                        Descargar mis datos
-                    </a>
+                    {offline ? (
+                        <span
+                            aria-disabled="true"
+                            className={buttonClassName({
+                                variant: 'secondary',
+                                className: 'pointer-events-none w-full opacity-50 sm:w-auto',
+                            })}
+                        >
+                            Descargar mis datos
+                        </span>
+                    ) : (
+                        <a
+                            href="/ajustes/datos"
+                            download="hornero-datos.json"
+                            className={buttonClassName({ variant: 'secondary', className: 'w-full sm:w-auto' })}
+                        >
+                            Descargar mis datos
+                        </a>
+                    )}
                     <p className="text-sm text-tinta-suave">
                         La copia no incluye passkeys, códigos de recuperación ni sesiones. Para restaurarla en una
                         instalación vacía se usa el comando data:import.
