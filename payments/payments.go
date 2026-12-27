@@ -47,6 +47,9 @@ func Create(ctx context.Context, input New) (*models.Payment, error) {
 }
 
 func Update(ctx context.Context, payment *models.Payment, input New) error {
+	if _, err := PersistDue(ctx); err != nil {
+		return err
+	}
 	normalize(&input)
 	return model.Update(ctx, payment, db.Values{
 		"name":                input.Name,
@@ -73,6 +76,9 @@ func Pause(ctx context.Context, payment *models.Payment) error {
 	if payment.Status == models.PaymentStatusPaused {
 		return nil
 	}
+	if _, err := PersistDue(ctx); err != nil {
+		return err
+	}
 	now := date.Now(ctx)
 	return model.Update(ctx, payment, db.Values{
 		"status":    models.PaymentStatusPaused,
@@ -86,6 +92,9 @@ func Resume(ctx context.Context, payment *models.Payment) error {
 	}
 	if payment.Status == models.PaymentStatusActive {
 		return nil
+	}
+	if _, err := PersistDue(ctx); err != nil {
+		return err
 	}
 	next, err := nextDateFrom(ctx, payment)
 	if err != nil {
@@ -102,6 +111,9 @@ func End(ctx context.Context, payment *models.Payment) error {
 	if payment.Status == models.PaymentStatusEnded {
 		return nil
 	}
+	if _, err := PersistDue(ctx); err != nil {
+		return err
+	}
 	now := date.Now(ctx)
 	return model.Update(ctx, payment, db.Values{
 		"status":   models.PaymentStatusEnded,
@@ -110,6 +122,9 @@ func End(ctx context.Context, payment *models.Payment) error {
 }
 
 func Delete(ctx context.Context, payment *models.Payment) error {
+	if _, err := PersistDue(ctx); err != nil {
+		return err
+	}
 	count, err := ChargesCount(ctx, payment.ID)
 	if err != nil {
 		return err

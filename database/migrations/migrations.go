@@ -15,4 +15,5 @@ var All = []db.Migration{
 	{Name: "2026_12_27_005252_create_payment_methods_table", Run: createPaymentMethodsTable},
 	{Name: "2026_12_27_020534_create_payments_table", Run: createPaymentsTable},
 	{Name: "2026_12_27_020535_create_charges_table", Run: createChargesTable},
+	{Name: "2026_12_27_024700_add_charge_history_to_charges_table", Run: addChargeHistoryToChargesTable},
 }

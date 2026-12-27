@@ -150,3 +150,14 @@ func groupThousands(value int64) string {
 	}
 	return out.String()
 }
+
+// FormatSignedARS formats a difference in cents, such as +$1.000,00 or -$50,00.
+func FormatSignedARS(cents int64) string {
+	if cents == 0 {
+		return FormatARS(0)
+	}
+	if cents < 0 {
+		return "-" + FormatARS(-cents)
+	}
+	return "+" + FormatARS(cents)
+}
