@@ -42,6 +42,11 @@
         outline: 2px solid var(--color-tinta);
         outline-offset: 2px;
     }
+
+    input[type='date']:focus {
+        outline: 2px solid var(--color-tinta);
+        outline-offset: 2px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
