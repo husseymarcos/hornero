@@ -8,12 +8,15 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
-	"app/handlers/add"
 	"app/handlers/home"
 	"app/handlers/invitations"
 	"app/handlers/passkeys"
+	"app/handlers/paymentends"
 	"app/handlers/paymentmethodarchives"
 	"app/handlers/paymentmethods"
+	"app/handlers/paymentpauses"
+	"app/handlers/paymentpreviews"
+	"app/handlers/payments"
 	"app/handlers/recovery"
 	"app/handlers/sessions"
 	"app/handlers/settings"
@@ -38,8 +41,17 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	app := route.Middleware(auth.Authenticate{})
 	app.Get("/", home.Show).Name("home")
-	app.Get("/agregar", add.Show)
-	app.Get("/ajustes", settings.Show)
+	app.Get("/agregar", payments.Create).Name("payments.create")
+	app.Get("/pagos", payments.Index).Name("payments.index")
+	app.Post("/pagos", payments.Store).Name("payments.store")
+	app.Post("/pagos/vista-previa", paymentpreviews.Store).Name("payments.preview")
+	app.Get("/pagos/{pago}/editar", payments.Edit).Name("payments.edit")
+	app.Put("/pagos/{pago}", payments.Update).Name("payments.update")
+	app.Delete("/pagos/{pago}", payments.Destroy).Name("payments.destroy")
+	app.Post("/pagos/{pago}/pausa", paymentpauses.Store)
+	app.Delete("/pagos/{pago}/pausa", paymentpauses.Destroy)
+	app.Post("/pagos/{pago}/fin", paymentends.Store)
+	app.Get("/ajustes", settings.Show).Name("settings")
 	app.Post("/salir", sessions.Destroy)
 	app.Post("/ajustes/passkeys/opciones", passkeys.Options)
 	app.Post("/ajustes/passkeys", passkeys.Store)

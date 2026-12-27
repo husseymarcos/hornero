@@ -2,7 +2,7 @@ import { Form, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
-import Button, { buttonClassName } from '../components/Button';
+import Button, { ButtonLink, buttonClassName } from '../components/Button';
 import Field from '../components/Field';
 import Notice from '../components/Notice';
 import Select from '../components/Select';
@@ -225,6 +225,23 @@ export default function Settings({
                 {status ? <Notice tone="success">{status}</Notice> : null}
                 {error ? <Notice tone="error">{error}</Notice> : null}
                 {notice ? <Notice tone="success">{notice}</Notice> : null}
+
+                <section
+                    aria-labelledby="ajustes-pagos"
+                    className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+                >
+                    <div className="flex flex-col gap-1">
+                        <h2 id="ajustes-pagos" className="text-lg font-bold text-tinta">
+                            Pagos
+                        </h2>
+                        <p className="text-sm text-tinta-suave">
+                            Tus suscripciones, alquileres y servicios fijos, con su precio final.
+                        </p>
+                    </div>
+                    <ButtonLink href="/pagos" variant="secondary" className="w-full sm:w-auto">
+                        Ver pagos
+                    </ButtonLink>
+                </section>
 
                 <section
                     aria-labelledby="ajustes-impuestos"

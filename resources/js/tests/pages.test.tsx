@@ -1,10 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import PaymentForm from '../components/PaymentForm';
 import Add from '../pages/Add';
+import EditPayment from '../pages/EditPayment';
 import Home from '../pages/Home';
 import Invitation from '../pages/Invitation';
 import Login from '../pages/Login';
+import Payments from '../pages/Payments';
 import Recovery from '../pages/Recovery';
 import RecoveryPasskey from '../pages/RecoveryPasskey';
 import Settings from '../pages/Settings';
@@ -22,17 +25,174 @@ describe('páginas', () => {
         expect(html).toContain('/favicon.svg');
     });
 
-    it('Agregar muestra los componentes de formulario', () => {
-        const html = renderToStaticMarkup(<Add paymentMethods={[{ id: 1, name: 'Visa' }]} />);
+    it('Agregar muestra los cuatro campos visibles y Más opciones', () => {
+        const html = renderToStaticMarkup(<Add paymentMethods={[{ id: 1, name: 'Visa' }]} today="2026-12-27" />);
 
         expect(html).toContain('Agregar pago');
         expect(html).toContain('Nombre');
         expect(html).toContain('Monto');
         expect(html).toContain('Moneda');
+        expect(html).toContain('Próxima fecha');
+        expect(html).toContain('Más opciones');
+        expect(html).toContain('Frecuencia');
         expect(html).toContain('Medio de pago');
         expect(html).toContain('No sé');
         expect(html).toContain('Visa');
+        expect(html).toContain('Tipo de impuesto');
+        expect(html).toContain('Monto variable');
+        expect(html).toContain('Fin de prueba');
+        expect(html).toContain('Fecha de fin');
+        expect(html).toContain('Dividido entre N');
+        expect(html).toContain('Cuántas partes son propias');
+        expect(html).toContain('Precio final');
+        expect(html).toContain('Completá el monto para ver el precio final.');
         expect(html).toContain('Guardar pago');
+        expect(html).not.toContain('Acepta tarjeta global');
+    });
+
+    it('PaymentForm muestra la vista previa estimada y sin cotización', () => {
+        const estimated = renderToStaticMarkup(
+            <PaymentForm
+                initial={{ monto: '10', moneda: 'USD', tipo_impuesto: 'exterior' }}
+                initialPreview={{
+                    status: 'ok',
+                    total_cents: 2532150,
+                    total: '$25.321,50',
+                    estimated: true,
+                }}
+            />,
+        );
+        expect(estimated).toContain('$25.321,50');
+        expect(estimated).toContain('Estimado');
+        expect(estimated).toContain('Acepta tarjeta global');
+        expect(estimated).toContain('Cobra IVA con tarjeta global');
+
+        const missing = renderToStaticMarkup(
+            <PaymentForm
+                initial={{ monto: '10', moneda: 'USD', tipo_impuesto: 'exterior' }}
+                initialPreview={{
+                    status: 'missing_quote',
+                    total_cents: 0,
+                    total: '',
+                    estimated: false,
+                    missing_quote: 'oficial',
+                }}
+            />,
+        );
+        expect(missing).toContain('Sin cotización');
+        expect(missing).not.toContain('$0');
+    });
+
+    it('Pagos agrupa activos, pausados y terminados y respeta Borrar', () => {
+        const base = {
+            amount: '$600.000,00',
+            amount_cents: 60000000,
+            currency: 'ARS',
+            next_date: '2027-01-10',
+            every_months: 1,
+            frequency: 'Mensual',
+            tax_type: 'local',
+            variable_amount: false,
+            payment_method_name: '',
+            payment_method_archived: false,
+            shared: false,
+            share_numerator: 1,
+            share_denominator: 1,
+            trial_end_date: '',
+            end_date: '',
+        };
+        const html = renderToStaticMarkup(
+            <Payments
+                status="Pago agregado."
+                payments={[
+                    {
+                        ...base,
+                        id: 1,
+                        name: 'Alquiler',
+                        status: 'active',
+                        status_label: 'Activo',
+                        charges_count: 0,
+                        can_delete: true,
+                        can_pause: true,
+                        can_resume: false,
+                        can_end: true,
+                    },
+                    {
+                        ...base,
+                        id: 2,
+                        name: 'Gimnasio',
+                        status: 'paused',
+                        status_label: 'Pausado',
+                        charges_count: 2,
+                        can_delete: false,
+                        can_pause: false,
+                        can_resume: true,
+                        can_end: true,
+                    },
+                    {
+                        ...base,
+                        id: 3,
+                        name: 'Viejo',
+                        status: 'ended',
+                        status_label: 'Terminado',
+                        charges_count: 0,
+                        can_delete: true,
+                        can_pause: false,
+                        can_resume: false,
+                        can_end: false,
+                    },
+                ]}
+            />,
+        );
+
+        expect(html).toContain('Pagos');
+        expect(html).toContain('Pago agregado.');
+        expect(html).toContain('Activos');
+        expect(html).toContain('Pausados');
+        expect(html).toContain('Terminados');
+        expect(html).toContain('Alquiler');
+        expect(html).toContain('Gimnasio');
+        expect(html).toContain('Viejo');
+        expect(html).toContain('Pausar');
+        expect(html).toContain('Reanudar');
+        expect(html).toContain('Terminar');
+        expect(html).toContain('Borrar');
+        expect(html).toContain('No se puede borrar porque ya tiene cobros.');
+        expect(html).toContain('/pagos/1/editar');
+    });
+
+    it('Editar pago precarga los datos y la vista previa', () => {
+        const html = renderToStaticMarkup(
+            <EditPayment
+                payment={{
+                    id: 7,
+                    nombre: 'Alquiler',
+                    monto: '600.000',
+                    moneda: 'ARS',
+                    proxima_fecha: '2027-01-10',
+                    frecuencia: '1',
+                    medio: '',
+                    tipo_impuesto: 'local',
+                    variable: false,
+                    fin_prueba: '',
+                    fecha_fin: '',
+                    partes: '1',
+                    propias: '1',
+                    acepta_tarjeta_global: false,
+                    cobra_iva_tarjeta_global: false,
+                }}
+                today="2026-12-27"
+                preview={{ status: 'ok', total_cents: 60000000, total: '$600.000,00', estimated: true }}
+                canDelete={false}
+            />,
+        );
+
+        expect(html).toContain('Editar pago');
+        expect(html).toContain('value="Alquiler"');
+        expect(html).toContain('value="600.000"');
+        expect(html).toContain('$600.000,00');
+        expect(html).toContain('No se puede borrar porque ya tiene cobros.');
+        expect(html).not.toContain('Borrar pago');
     });
 
     it('Ajustes muestra impuestos, medios de pago, acceso, passkeys, recuperación y cierre de sesión', () => {
@@ -61,6 +221,8 @@ describe('páginas', () => {
         );
 
         expect(html).toContain('Ajustes');
+        expect(html).toContain('Ver pagos');
+        expect(html).toContain('/pagos');
         expect(html).toContain('Impuestos');
         expect(html).toContain('IVA');
         expect(html).toContain('Ingresos Brutos');
