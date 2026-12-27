@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/sqlite"
+	"go.laravel.com/head"
 	"go.laravel.com/httpclient"
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
@@ -44,6 +45,18 @@ func Options() laravel.Options {
 
 		HTTP: func(client *httpclient.Client) *httpclient.Client {
 			return client.Timeout(10 * time.Second).TotalTimeout(10 * time.Second)
+		},
+
+		Head: head.Config{
+			Defaults: head.Head{
+				Description: "Calendario personal de pagos fijos, con el precio final en pesos y los impuestos argentinos.",
+				ThemeColors: []head.ThemeColor{{Color: "#FEE504"}},
+				Icons: []head.Icon{
+					{Href: "/favicon.svg", Type: "image/svg+xml"},
+					{Href: "/favicon-32x32.png", Type: "image/png", Sizes: "32x32"},
+					head.AppleTouchIcon("/apple-touch-icon.png", "180x180"),
+				},
+			},
 		},
 
 		Drivers:    []db.Driver{sqlite.Driver},

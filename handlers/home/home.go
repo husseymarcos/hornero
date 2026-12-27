@@ -1,4 +1,4 @@
-package welcome
+package home
 
 import (
 	"go.laravel.com/inertia"
@@ -6,5 +6,5 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	return inertia.Render("Welcome", inertia.Props{})
+	return inertia.Render("Home", inertia.Props{})
 }
