@@ -171,9 +171,14 @@ func estimateCharge(ctx context.Context, charge *models.Charge, pctx pricingCont
 		if err != nil {
 			return estimate{}, err
 		}
-		if last != nil {
-			return estimateFromPaid(last), nil
-		}
+		return estimateChargeWithLast(charge, pctx, last)
+	}
+	return estimateChargeWithLast(charge, pctx, nil)
+}
+
+func estimateChargeWithLast(charge *models.Charge, pctx pricingContext, last *models.Charge) (estimate, error) {
+	if charge.VariableAmount && last != nil {
+		return estimateFromPaid(last), nil
 	}
 	est, err := calculateEstimate(chargeInput(charge, pctx))
 	if err != nil {
@@ -191,9 +196,14 @@ func estimatePayment(ctx context.Context, payment *models.Payment, pctx pricingC
 		if err != nil {
 			return estimate{}, err
 		}
-		if last != nil {
-			return estimateFromPaid(last), nil
-		}
+		return estimatePaymentWithLast(payment, pctx, method, last)
+	}
+	return estimatePaymentWithLast(payment, pctx, method, nil)
+}
+
+func estimatePaymentWithLast(payment *models.Payment, pctx pricingContext, method *models.PaymentMethod, last *models.Charge) (estimate, error) {
+	if payment.VariableAmount && last != nil {
+		return estimateFromPaid(last), nil
 	}
 	est, err := calculateEstimate(paymentInput(payment, method, pctx))
 	if err != nil {
@@ -364,19 +374,23 @@ func PersistDue(ctx context.Context) (int, error) {
 			return err
 		}
 
-		existing := make(map[string]bool)
-		if len(paymentsList) > 0 {
-			ids := make([]int64, 0, len(paymentsList))
-			for _, payment := range paymentsList {
-				ids = append(ids, payment.ID)
-			}
-			charges, err := model.Query[models.Charge]().WhereIn("payment_id", ids).Get(txCtx)
-			if err != nil {
-				return err
-			}
-			for _, charge := range charges {
-				existing[chargeKey(charge.PaymentID, charge.DueDate)] = true
-			}
+		// Load charges and pay methods once, so the whole pass runs the same
+		// number of queries no matter how many payments are due.
+		charges, err := model.Query[models.Charge]().Get(txCtx)
+		if err != nil {
+			return err
+		}
+		existing := make(map[string]bool, len(charges))
+		for _, charge := range charges {
+			existing[chargeKey(charge.PaymentID, charge.DueDate)] = true
+		}
+		methods, err := model.Query[models.PaymentMethod]().Get(txCtx)
+		if err != nil {
+			return err
+		}
+		methodByID := make(map[int64]models.PaymentMethod, len(methods))
+		for _, method := range methods {
+			methodByID[method.ID] = method
 		}
 
 		rows := make([]db.Values, 0)
@@ -398,11 +412,7 @@ func PersistDue(ctx context.Context) (int, error) {
 
 			var method *models.PaymentMethod
 			if payment.PaymentMethodID != nil {
-				found, err := model.Find[models.PaymentMethod](txCtx, *payment.PaymentMethodID)
-				if err != nil && !db.IsNotFound(err) {
-					return err
-				}
-				if err == nil {
+				if found, ok := methodByID[*payment.PaymentMethodID]; ok {
 					method = &found
 				}
 			}

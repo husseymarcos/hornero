@@ -34,8 +34,23 @@ export interface PaymentItem {
     can_end: boolean;
 }
 
+interface PendingChargeItem {
+    charge_id: number;
+    payment_id: number;
+    payment_name: string;
+    due_date: string;
+    state: string;
+    state_label: string;
+    price: {
+        status: 'ok' | 'missing_quote';
+        total: string;
+        estimated: boolean;
+    };
+}
+
 interface Props {
     payments?: PaymentItem[];
+    pendingCharges?: PendingChargeItem[];
     status?: string | null;
     errors?: { pago?: string };
 }
@@ -57,7 +72,7 @@ const groups = [
     { key: 'ended', title: 'Terminados', empty: 'No hay pagos terminados.' },
 ] as const;
 
-export default function Payments({ payments = [], status = null, errors }: Props) {
+export default function Payments({ payments = [], pendingCharges = [], status = null, errors }: Props) {
     const [busy, setBusy] = useState<string | null>(null);
 
     function pause(item: PaymentItem) {
@@ -103,6 +118,52 @@ export default function Payments({ payments = [], status = null, errors }: Props
 
                 {status ? <Notice tone="success">{status}</Notice> : null}
                 {errors?.pago ? <Notice tone="error">{errors.pago}</Notice> : null}
+
+                {pendingCharges.length > 0 ? (
+                    <section
+                        id="por-confirmar"
+                        aria-labelledby="por-confirmar-titulo"
+                        className="flex scroll-mt-20 flex-col gap-3 rounded-2xl border-2 border-alerta/60 bg-papel p-4 sm:p-5"
+                    >
+                        <div className="flex flex-col gap-1">
+                            <h2 id="por-confirmar-titulo" className="text-lg font-bold text-tinta">
+                                Por confirmar
+                            </h2>
+                            <p className="text-sm text-tinta-suave">
+                                Cobros que ya vencieron, también de meses anteriores. Confirmalos o omitilos en su
+                                detalle.
+                            </p>
+                        </div>
+                        <ul className="flex flex-col divide-y divide-borde/50 rounded-xl border-2 border-borde">
+                            {pendingCharges.map((charge) => (
+                                <li key={charge.charge_id} className="min-w-0">
+                                    <Link
+                                        href={`/pagos/${charge.payment_id}`}
+                                        className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-3.5 py-3 hover:bg-tinta/5 active:bg-tinta/10"
+                                    >
+                                        <span className="min-w-0">
+                                            <span className="block font-semibold break-words text-tinta [overflow-wrap:anywhere]">
+                                                {charge.payment_name}
+                                            </span>
+                                            <span className="block text-sm text-tinta-suave">
+                                                {charge.state_label} ·{' '}
+                                                <time dateTime={charge.due_date}>{formatDate(charge.due_date)}</time>
+                                            </span>
+                                        </span>
+                                        <span className="shrink-0 text-right text-sm font-semibold text-tinta">
+                                            {charge.price.status === 'ok' ? charge.price.total : 'Sin cotización'}
+                                            {charge.price.status === 'ok' && charge.price.estimated ? (
+                                                <span className="block text-xs font-normal text-tinta-suave">
+                                                    Estimado
+                                                </span>
+                                            ) : null}
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ) : null}
 
                 {payments.length === 0 ? (
                     <EmptyState
