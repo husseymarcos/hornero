@@ -8,6 +8,7 @@ import (
 	"app/access"
 	"app/models"
 	"app/paymentmethods"
+	"app/payments"
 	"app/taxes"
 )
 
@@ -39,6 +40,10 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	perceptions, err := payments.AnnualPerceptions(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	recoveryCode, _ := r.Session().Pull[string]("recovery_code")
 	defaults := taxes.Defaults()
 	props := inertia.Props{
@@ -47,6 +52,7 @@ func Show(r *web.Request) *web.Response {
 		"taxes":           formattedRates(rates.IVA, rates.IIBB, rates.Ganancias),
 		"taxDefaults":     formattedRates(defaults.IVA, defaults.IIBB, defaults.Ganancias),
 		"paymentMethods":  methods,
+		"percepciones":    perceptions,
 	}
 	if recoveryCode != "" {
 		props["recoveryCode"] = recoveryCode

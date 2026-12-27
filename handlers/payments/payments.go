@@ -177,6 +177,7 @@ func Show(r *web.Request) *web.Response {
 		"advance":     detail.Advance,
 		"history":     detail.History,
 		"today":       detail.Today,
+		"comparison":  detail.Comparison,
 	})
 }
 

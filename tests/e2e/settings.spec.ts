@@ -70,6 +70,43 @@ test.describe('Ajustes a 390 px', () => {
         await expect(methods.getByRole('listitem').filter({ hasText: cardName })).toContainText('Archivado');
     });
 
+    test('una percepción confirmada suma en el año y deshacer la saca', async ({ page }) => {
+        await signInWithInvite(page);
+        const name = `Percepción ${Date.now().toString(36)}`;
+        await page.goto('/agregar');
+        const today = await page.getByLabel(/Próxima fecha/).inputValue();
+        await page.getByLabel(/Nombre/).fill(name);
+        await page.locator('input[name="monto"]').fill('10.000');
+        await page.getByLabel(/Moneda/).selectOption('ARS');
+        await page.getByLabel(/Próxima fecha/).fill(today);
+        await page.getByText('Más opciones').click();
+        await page.getByLabel(/Tipo de impuesto/).selectOption('personalizado');
+        await page.getByRole('button', { name: 'Guardar pago' }).click();
+        await page.waitForURL('**/pagos');
+
+        await page.getByRole('link', { name }).click();
+        await page.waitForURL(/\/pagos\/\d+$/);
+        await page.getByRole('button', { name: 'Pagado' }).click();
+        await expect(page.getByText('Cobro confirmado.')).toBeVisible();
+
+        await page.goto('/ajustes');
+        const section = page.getByRole('region', { name: 'Percepciones de Ganancias' });
+        await expect(section).toContainText('Posible devolución');
+        await expect(section).toContainText('ARCA');
+        await expect(section).toContainText(name);
+        await expect(section).toContainText('$3.000,00');
+        await expect(section).toContainText(today.slice(0, 4));
+
+        await page.goto('/pagos');
+        await page.getByRole('link', { name }).click();
+        await page.getByRole('button', { name: 'Deshacer' }).click();
+        await page.getByRole('button', { name: 'Sí, deshacer' }).click();
+        await expect(page.getByText('Cobro vuelto a pendiente.')).toBeVisible();
+
+        await page.goto('/ajustes');
+        await expect(section).not.toContainText(name);
+    });
+
     test('descarga mis datos como JSON desde Ajustes', async ({ page }) => {
         await signInWithInvite(page);
         await page.goto('/ajustes');

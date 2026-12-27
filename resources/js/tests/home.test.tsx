@@ -97,6 +97,42 @@ describe('Inicio', () => {
         expect(html).toContain('href="/pagos/7"');
     });
 
+    it('muestra el ahorro posible solo cuando es mayor que cero y enlaza a pagos', () => {
+        const base = {
+            today: '2026-12-27',
+            hasPayments: true,
+            nextPayment: null,
+            monthSummary: {
+                month: '2026-12',
+                total_cents: 2532150,
+                total: '$25.321,50',
+                estimated: true,
+                usd_cents: 1000,
+                usd: 'USD 10,00',
+                missing_quote: false,
+                missing_quote_message: '',
+            },
+            pendingReview: { count: 0 },
+            calendar: {
+                month: '2026-12',
+                charges: [],
+                total_cents: 0,
+                total: '$0,00',
+                estimated: false,
+                missing_quote: false,
+            },
+        };
+        const withSavings = renderToStaticMarkup(
+            <Home {...base} savings={{ total_cents: 488400, total: '$4.884,00' }} />,
+        );
+        expect(withSavings).toContain('Ahorro posible este mes');
+        expect(withSavings).toContain('$4.884,00');
+        expect(withSavings).toContain('href="/pagos"');
+
+        const withoutSavings = renderToStaticMarkup(<Home {...base} savings={{ total_cents: 0, total: '$0,00' }} />);
+        expect(withoutSavings).not.toContain('Ahorro posible este mes');
+    });
+
     it('muestra aviso cuando falta una cotización y no escribe $0', () => {
         const html = renderToStaticMarkup(
             <Home

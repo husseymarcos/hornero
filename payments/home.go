@@ -21,6 +21,7 @@ type HomeView struct {
 	MonthSummary  MonthSummaryView  `json:"month_summary"`
 	PendingReview PendingReviewView `json:"pending_review"`
 	Calendar      CalendarView      `json:"calendar"`
+	Savings       *SavingsView      `json:"savings"`
 }
 
 type NextPaymentView struct {
@@ -47,6 +48,11 @@ type MonthSummaryView struct {
 
 type PendingReviewView struct {
 	Count int `json:"count"`
+}
+
+type SavingsView struct {
+	TotalCents int64  `json:"total_cents"`
+	Total      string `json:"total"`
 }
 
 type CalendarView struct {
@@ -228,6 +234,14 @@ func Home(ctx context.Context, requestedMonth string) (HomeView, error) {
 	if err != nil {
 		return HomeView{}, err
 	}
+	savingsCents, err := data.monthSavings(today.Year, int(today.Month))
+	if err != nil {
+		return HomeView{}, err
+	}
+	var savings *SavingsView
+	if savingsCents > 0 {
+		savings = &SavingsView{TotalCents: savingsCents, Total: FormatARS(savingsCents)}
+	}
 
 	return HomeView{
 		Today:         today.String(),
@@ -236,7 +250,67 @@ func Home(ctx context.Context, requestedMonth string) (HomeView, error) {
 		MonthSummary:  summary,
 		PendingReview: PendingReviewView{Count: pendingCount},
 		Calendar:      calendar,
+		Savings:       savings,
 	}, nil
+}
+
+// monthSavings adds what could be saved by switching the month's still unpaid
+// charges to their cheapest accepted form. Confirmed, omitted and non exterior
+// USD charges add nothing.
+func (d *homeData) monthSavings(year, month int) (int64, error) {
+	start := date.Date{Year: year, Month: time.Month(month), Day: 1}
+	end := start.AddMonths(1).AddDays(-1)
+	total := int64(0)
+
+	for i := range d.charges {
+		charge := &d.charges[i]
+		if charge.DueDate.Year != year || int(charge.DueDate.Month) != month {
+			continue
+		}
+		if charge.Status != models.ChargeStatusPending {
+			continue
+		}
+		comparison, err := comparisonForCharge(charge, d.paymentByID[charge.PaymentID], d.pctx)
+		if err != nil {
+			return 0, err
+		}
+		if comparison != nil {
+			total += comparison.SavingsCents
+		}
+	}
+
+	for i := range d.payments {
+		payment := &d.payments[i]
+		if payment.Status != models.PaymentStatusActive {
+			continue
+		}
+		sched, err := paymentSchedule(payment)
+		if err != nil {
+			return 0, err
+		}
+		dates := sched.Dates(toSchedule(start), toSchedule(end))
+		var method *models.PaymentMethod
+		if payment.PaymentMethodID != nil {
+			method = d.methodByID[*payment.PaymentMethodID]
+		}
+		for _, due := range dates {
+			dueDate := fromSchedule(due)
+			if !dueDate.After(d.today) {
+				continue
+			}
+			if d.chargesByKey[chargeKey(payment.ID, dueDate)] {
+				continue
+			}
+			comparison, err := comparisonForPayment(payment, method, d.pctx)
+			if err != nil {
+				return 0, err
+			}
+			if comparison != nil {
+				total += comparison.SavingsCents
+			}
+		}
+	}
+	return total, nil
 }
 
 func (d *homeData) monthCharges(year, month int) ([]CalendarCharge, error) {

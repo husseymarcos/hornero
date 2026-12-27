@@ -97,6 +97,39 @@ interface AdvanceView {
     defaults: PayDefaults;
 }
 
+interface ComparisonQuote {
+    house: string;
+    label: string;
+    amount_cents: number;
+    amount: string;
+    date: string;
+    available: boolean;
+}
+
+interface ComparisonOption {
+    key: string;
+    label: string;
+    status: 'ok' | 'missing_quote';
+    missing_quote?: string;
+    total_cents: number;
+    total: string;
+    current: boolean;
+    cheapest: boolean;
+    estimated: boolean;
+    quotes: ComparisonQuote[];
+}
+
+interface ComparisonView {
+    current_key: string;
+    current_label: string;
+    cheapest_key?: string;
+    cheapest_label?: string;
+    savings_cents: number;
+    savings: string;
+    estimated: boolean;
+    options: ComparisonOption[];
+}
+
 interface Props {
     payment: PaymentDetailData;
     price?: PriceView;
@@ -106,6 +139,7 @@ interface Props {
     advance?: AdvanceView | null;
     history?: ChargeItem[];
     today?: string;
+    comparison?: ComparisonView | null;
     status?: string | null;
     errors?: Record<string, string>;
 }
@@ -427,6 +461,89 @@ function HistoryCharge({ paymentId, item }: { paymentId: number; item: ChargeIte
     );
 }
 
+function ComparisonSection({ comparison }: { comparison: ComparisonView }) {
+    return (
+        <section
+            aria-labelledby="detalle-comparacion"
+            className="flex flex-col gap-3 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+        >
+            <div className="flex flex-col gap-1">
+                <h2 id="detalle-comparacion" className="text-lg font-bold text-tinta">
+                    Comparación
+                </h2>
+                <p className="text-sm text-tinta-suave">Cuánto sale según cómo pagues el saldo en dólares.</p>
+            </div>
+
+            <ul className="flex flex-col gap-2">
+                {comparison.options.map((option) => (
+                    <li
+                        key={option.key}
+                        className={[
+                            'flex flex-col gap-1 rounded-xl border-2 p-3',
+                            option.cheapest ? 'border-tinta bg-acento/20' : 'border-borde',
+                        ].join(' ')}
+                    >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="min-w-0 flex-1 text-base font-semibold break-words text-tinta [overflow-wrap:anywhere]">
+                                {option.label}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {option.current ? (
+                                    <span className="rounded-full border border-tinta/40 bg-papel px-2 py-0.5 text-xs font-semibold text-tinta">
+                                        Actual
+                                    </span>
+                                ) : null}
+                                {option.cheapest ? (
+                                    <span className="rounded-full border border-tinta/40 bg-papel px-2 py-0.5 text-xs font-semibold text-tinta">
+                                        Más barata
+                                    </span>
+                                ) : null}
+                                {option.estimated ? (
+                                    <span className="rounded-full border border-tinta/40 bg-papel px-2 py-0.5 text-xs font-semibold text-tinta">
+                                        Estimado
+                                    </span>
+                                ) : null}
+                            </div>
+                        </div>
+                        <p className="text-xl font-bold break-words text-tinta [overflow-wrap:anywhere]">
+                            {option.status === 'ok' ? option.total : 'Sin cotización'}
+                        </p>
+                        <ul className="flex flex-col gap-0.5 text-sm text-tinta-suave">
+                            {option.quotes.map((quote) => (
+                                <li key={`${option.key}-${quote.house}`}>
+                                    {quote.available
+                                        ? `${quote.label}: ${quote.amount} (${formatDate(quote.date)})`
+                                        : `${quote.label}: sin cotización`}
+                                </li>
+                            ))}
+                        </ul>
+                    </li>
+                ))}
+            </ul>
+
+            {comparison.savings_cents > 0 && comparison.cheapest_label ? (
+                <p className="text-base font-semibold text-tinta">
+                    Ahorrás {comparison.savings} si pagás con {comparison.cheapest_label}.
+                </p>
+            ) : comparison.cheapest_label ? (
+                <p className="text-base text-tinta">No hay una forma más barata disponible.</p>
+            ) : null}
+
+            {comparison.estimated ? (
+                <p className="text-sm text-tinta-suave">
+                    Como no sabemos cómo pagás, comparamos contra pagar en pesos y el cálculo es estimado.
+                </p>
+            ) : null}
+
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-tinta-suave">
+                <li>Pagar con tus dólares requiere tenerlos.</li>
+                <li>La percepción del 30 % puede ser recuperable.</li>
+                <li>No se incluyen comisiones.</li>
+            </ul>
+        </section>
+    );
+}
+
 export default function PaymentDetail({
     payment,
     price = { status: 'missing_quote', total_cents: 0, total: '', estimated: false },
@@ -436,6 +553,7 @@ export default function PaymentDetail({
     advance = null,
     history = [],
     status = null,
+    comparison = null,
     errors,
 }: Props) {
     const pageError = errors?.cobro;
@@ -471,6 +589,8 @@ export default function PaymentDetail({
                     </h2>
                     <PriceSummary price={price} />
                 </section>
+
+                {comparison ? <ComparisonSection comparison={comparison} /> : null}
 
                 <section
                     aria-labelledby="detalle-datos"

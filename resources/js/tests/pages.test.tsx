@@ -7,6 +7,7 @@ import EditPayment from '../pages/EditPayment';
 import Home from '../pages/Home';
 import Invitation from '../pages/Invitation';
 import Login from '../pages/Login';
+import PaymentDetail from '../pages/PaymentDetail';
 import Payments from '../pages/Payments';
 import Recovery from '../pages/Recovery';
 import RecoveryPasskey from '../pages/RecoveryPasskey';
@@ -249,6 +250,137 @@ describe('páginas', () => {
         expect(html).toContain('/ajustes/datos');
         expect(html).toContain('data:import');
         expect(html).toContain('Atención');
+    });
+
+    it('Ajustes muestra percepciones del año con posible devolución en ARCA', () => {
+        const html = renderToStaticMarkup(
+            <Settings
+                passkeys={[]}
+                hasRecoveryCode
+                percepciones={[
+                    {
+                        year: 2027,
+                        total_cents: 993000,
+                        total: '$9.930,00',
+                        charges: [
+                            {
+                                charge_id: 4,
+                                payment_id: 2,
+                                payment_name: 'Streaming',
+                                paid_on: '2027-01-05',
+                                due_date: '2026-12-20',
+                                amount_cents: 993000,
+                                amount: '$9.930,00',
+                            },
+                        ],
+                    },
+                ]}
+            />,
+        );
+
+        expect(html).toContain('Percepciones de Ganancias');
+        expect(html).toContain('2027');
+        expect(html).toContain('$9.930,00');
+        expect(html).toContain('Streaming');
+        expect(html).toContain('Pagado el 05/01/2027');
+        expect(html).toContain('Posible devolución');
+        expect(html).toContain('ARCA');
+        expect(html).toContain('Los estimados no suman');
+    });
+
+    it('Detalle muestra la comparación con actual, más barata, ahorro, cotizaciones y aclaraciones', () => {
+        const html = renderToStaticMarkup(
+            <PaymentDetail
+                payment={{
+                    id: 7,
+                    name: 'Streaming',
+                    amount: 'USD 10,00',
+                    amount_cents: 1000,
+                    currency: 'USD',
+                    next_date: '2026-12-27',
+                    next_state: 'due_today',
+                    next_state_label: 'Vence hoy',
+                    every_months: 1,
+                    frequency: 'Mensual',
+                    status: 'active',
+                    status_label: 'Activo',
+                    tax_type: 'exterior',
+                    variable_amount: false,
+                    shared: false,
+                    share_numerator: 1,
+                    share_denominator: 1,
+                    payment_method_name: 'Visa',
+                    payment_method_archived: false,
+                    is_local_usd: false,
+                    trial_end_date: '',
+                    end_date: '',
+                    card_due_date: '',
+                }}
+                comparison={{
+                    current_key: 'local_ars',
+                    current_label: 'Tarjeta local en pesos',
+                    cheapest_key: 'local_usd',
+                    cheapest_label: 'Tarjeta local con tus dólares',
+                    savings_cents: 488400,
+                    savings: '$4.884,00',
+                    estimated: false,
+                    options: [
+                        {
+                            key: 'local_ars',
+                            label: 'Tarjeta local en pesos',
+                            status: 'ok',
+                            total_cents: 2532150,
+                            total: '$25.321,50',
+                            current: true,
+                            cheapest: false,
+                            estimated: false,
+                            quotes: [
+                                {
+                                    house: 'oficial',
+                                    label: 'Oficial',
+                                    amount_cents: 165500,
+                                    amount: '$1.655,00',
+                                    date: '2026-12-27',
+                                    available: true,
+                                },
+                            ],
+                        },
+                        {
+                            key: 'local_usd',
+                            label: 'Tarjeta local con tus dólares',
+                            status: 'ok',
+                            total_cents: 2043750,
+                            total: '$20.437,50',
+                            current: false,
+                            cheapest: true,
+                            estimated: false,
+                            quotes: [
+                                {
+                                    house: 'bolsa',
+                                    label: 'MEP',
+                                    amount_cents: 166310,
+                                    amount: '$1.663,10',
+                                    date: '2026-12-27',
+                                    available: true,
+                                },
+                            ],
+                        },
+                    ],
+                }}
+            />,
+        );
+
+        expect(html).toContain('Comparación');
+        expect(html).toContain('$25.321,50');
+        expect(html).toContain('$20.437,50');
+        expect(html).toContain('Actual');
+        expect(html).toContain('Más barata');
+        expect(html).toContain('Ahorrás $4.884,00 si pagás con Tarjeta local con tus dólares.');
+        expect(html).toContain('Oficial: $1.655,00 (27/12/2026)');
+        expect(html).toContain('MEP: $1.663,10 (27/12/2026)');
+        expect(html).toContain('Pagar con tus dólares requiere tenerlos.');
+        expect(html).toContain('La percepción del 30 % puede ser recuperable.');
+        expect(html).toContain('No se incluyen comisiones.');
     });
 
     it('Ajustes muestra el código de recuperación nuevo una vez', () => {
