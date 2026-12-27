@@ -3,3 +3,54 @@
 @source '../js';
 
 @source not '../../storage';
+
+@theme {
+    --color-papel: #fbf9f0;
+    --color-tinta: #1b1a16;
+    --color-tinta-suave: #57534a;
+    --color-borde: #8d8674;
+    --color-acento: #fee504;
+    --color-exito: #176b3d;
+    --color-alerta: #8a4b00;
+    --color-error: #b3261e;
+
+    --font-sans:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+        background-color: var(--color-papel);
+        color: var(--color-tinta);
+        font-family: var(--font-sans);
+    }
+
+    body {
+        min-height: 100dvh;
+        background-color: var(--color-papel);
+        color: var(--color-tinta);
+    }
+
+    ::selection {
+        background-color: var(--color-acento);
+        color: var(--color-tinta);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-tinta);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+
 interface Props {
     error: {
         status: number;
@@ -7,15 +9,19 @@ interface Props {
 
 export default function Error({ error }: Props) {
     return (
-        <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
+        <main className="flex min-h-dvh items-center justify-center bg-papel px-6 py-10 text-tinta">
+            <div className="flex max-w-md flex-col items-center gap-4 text-center">
+                <img src="/favicon.svg" alt="" width={48} height={48} className="size-12 rounded-2xl" />
+                <p className="text-sm font-semibold tracking-wide text-tinta-suave uppercase">Error {error.status}</p>
+                <h1 className="text-2xl font-bold tracking-tight">Algo no salió como esperábamos</h1>
+                <p className="text-base text-tinta-suave">{error.message}</p>
+                <Link
+                    href="/"
+                    className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-tinta bg-acento px-4 text-base font-semibold text-tinta"
+                >
+                    Ir al inicio
+                </Link>
             </div>
-        </>
+        </main>
     );
 }
