@@ -8,6 +8,7 @@ import { PaymentCalendar } from '../components/curve/payment-calendar/payment-ca
 import type { CalendarCharge, CalendarPrice } from '../components/curve/payment-calendar/payment-calendar';
 import { ReceiptIcon } from '../components/icons';
 import AppLayout from '../layouts/AppLayout';
+import { useOffline } from '../offline';
 
 interface PriceView extends CalendarPrice {
     usd_paid_cents?: number;
@@ -83,6 +84,7 @@ export default function Home({
     status = null,
 }: Props) {
     const [navigating, setNavigating] = useState(false);
+    const { offline } = useOffline();
 
     function changeMonth(next: string) {
         if (!calendar || next === calendar.month) {
@@ -119,7 +121,11 @@ export default function Home({
                         icon={<ReceiptIcon className="size-7" />}
                         title="Todavía no hay pagos"
                         description="Agregá tu primer pago fijo para ver cuánto falta este mes y cuánto sale con impuestos."
-                        action={<ButtonLink href="/agregar">Agregar tu primer pago</ButtonLink>}
+                        action={
+                            <ButtonLink href="/agregar" disabled={offline}>
+                                Agregar tu primer pago
+                            </ButtonLink>
+                        }
                     />
                 </div>
             </AppLayout>

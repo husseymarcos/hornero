@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+
+import { clearOfflineCopies } from '../offline';
 
 interface PublicLayoutProps {
     title: string;
@@ -7,6 +10,10 @@ interface PublicLayoutProps {
 }
 
 export default function PublicLayout({ title, description, children }: PublicLayoutProps) {
+    useEffect(() => {
+        clearOfflineCopies();
+    }, []);
+
     return (
         <main className="flex min-h-dvh flex-col items-center justify-center bg-papel px-4 py-10 text-tinta">
             <div className="flex w-full max-w-sm flex-col gap-6">

@@ -6,6 +6,7 @@ import Notice from '../components/Notice';
 import PaymentForm from '../components/PaymentForm';
 import type { PaymentFormData, PaymentMethodOption, PaymentPreview } from '../components/PaymentForm';
 import AppLayout from '../layouts/AppLayout';
+import { useOffline } from '../offline';
 
 interface Props {
     payment: PaymentFormData & { id: number };
@@ -25,8 +26,12 @@ export default function EditPayment({
     errors,
 }: Props) {
     const [deleting, setDeleting] = useState(false);
+    const { offline } = useOffline();
 
     function handleDelete() {
+        if (offline) {
+            return;
+        }
         setDeleting(true);
         router.delete(`/pagos/${payment.id}`, {
             preserveScroll: true,
@@ -61,9 +66,14 @@ export default function EditPayment({
                             <p className="text-sm text-tinta-suave">
                                 Se puede borrar porque todavía no tiene cobros confirmados ni pendientes.
                             </p>
-                            <Button variant="danger" onClick={handleDelete} disabled={deleting}>
+                            <Button variant="danger" onClick={handleDelete} disabled={deleting || offline}>
                                 {deleting ? 'Borrando…' : 'Borrar pago'}
                             </Button>
+                            {offline ? (
+                                <p className="text-sm text-tinta-suave">
+                                    Sin conexión. Para borrar, volvé a conectarte.
+                                </p>
+                            ) : null}
                         </>
                     ) : (
                         <p className="text-sm text-tinta-suave">
