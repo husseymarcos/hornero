@@ -36,6 +36,10 @@ func Options() laravel.Options {
 			Health: "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			// En producción kamal-proxy termina TLS y manda X-Forwarded-*.
+			// Confiar solo en proxies de las redes privadas de Docker.
+			m.TrustedProxies = []string{"127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"}
+
 			m.Web.Append(auth.Session[models.User]{RememberFor: access.SessionLifetime})
 
 			m.Web.Append(inertia.Middleware{
@@ -88,7 +92,7 @@ func Options() laravel.Options {
 	}
 }
 
-func configure(cfg *config.Config, _ *config.Env) {
+func configure(cfg *config.Config, env *config.Env) {
 	for name, disk := range cfg.Filesystems.Disks {
 		if local, ok := disk.(config.LocalDisk); ok {
 			local.Mount = ""
@@ -101,6 +105,9 @@ func configure(cfg *config.Config, _ *config.Env) {
 	cfg.Session.SameSite = http.SameSiteLaxMode
 	if cfg.App.Env == config.Production {
 		cfg.Session.Secure = config.SecureAlways
+		// Sin APP_KEY las sesiones y cookies cifradas no funcionan. Fallar al
+		// arrancar con el nombre de la variable, sin mostrar valores.
+		env.Require("APP_KEY")
 	}
 }
 
