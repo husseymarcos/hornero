@@ -61,6 +61,9 @@ type paymentItem struct {
 }
 
 func Index(r *web.Request) *web.Response {
+	if _, err := payments.PersistDue(r); err != nil {
+		return web.Fail(err)
+	}
 	list, err := payments.List(r)
 	if err != nil {
 		return web.Fail(err)
@@ -148,9 +151,37 @@ func Store(r *web.Request) *web.Response {
 	return web.Redirect("/pagos").With("status", "Pago agregado.")
 }
 
+func Show(r *web.Request) *web.Response {
+	payment, err := model.FromRoute[models.Payment](r, "pago")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if _, err := payments.PersistDue(r); err != nil {
+		return web.Fail(err)
+	}
+	detail, err := payments.Detail(r, &payment)
+	if err != nil {
+		return web.Fail(err)
+	}
+	head.Merge(r, head.Head{Title: "Detalle del pago"})
+	return inertia.Render("PaymentDetail", inertia.Props{
+		"payment":     detail.Payment,
+		"price":       detail.Price,
+		"nextDate":    detail.NextDate,
+		"cardDueDate": detail.CardDueDate,
+		"pending":     detail.Pending,
+		"advance":     detail.Advance,
+		"history":     detail.History,
+		"today":       detail.Today,
+	})
+}
+
 func Edit(r *web.Request) *web.Response {
 	payment, err := model.FromRoute[models.Payment](r, "pago")
 	if err != nil {
+		return web.Fail(err)
+	}
+	if _, err := payments.PersistDue(r); err != nil {
 		return web.Fail(err)
 	}
 	methods, err := editMethods(r, &payment)

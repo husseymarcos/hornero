@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 
 import Button, { ButtonLink } from '../components/Button';
@@ -142,9 +142,12 @@ export default function Payments({ payments = [], status = null, errors }: Props
                                                 >
                                                     <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                                                         <div className="min-w-0 flex-1">
-                                                            <p className="min-w-0 text-lg font-bold break-words text-tinta [overflow-wrap:anywhere]">
+                                                            <Link
+                                                                href={`/pagos/${item.id}`}
+                                                                className="min-w-0 text-lg font-bold break-words text-tinta underline [overflow-wrap:anywhere]"
+                                                            >
                                                                 {item.name}
-                                                            </p>
+                                                            </Link>
                                                             <p className="text-base font-semibold text-tinta [overflow-wrap:anywhere]">
                                                                 {item.amount}
                                                             </p>
@@ -207,6 +210,13 @@ export default function Payments({ payments = [], status = null, errors }: Props
                                                     </dl>
 
                                                     <div className="flex flex-wrap gap-2">
+                                                        <ButtonLink
+                                                            href={`/pagos/${item.id}`}
+                                                            variant="secondary"
+                                                            className="flex-1"
+                                                        >
+                                                            Ver detalle
+                                                        </ButtonLink>
                                                         <ButtonLink
                                                             href={`/pagos/${item.id}/editar`}
                                                             variant="secondary"

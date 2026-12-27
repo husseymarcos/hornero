@@ -11,6 +11,7 @@ import (
 	"app/handlers/home"
 	"app/handlers/invitations"
 	"app/handlers/passkeys"
+	"app/handlers/paymentcharges"
 	"app/handlers/paymentends"
 	"app/handlers/paymentmethodarchives"
 	"app/handlers/paymentmethods"
@@ -45,12 +46,17 @@ func Web(route *routing.Router, cfg *config.Config) {
 	app.Get("/pagos", payments.Index).Name("payments.index")
 	app.Post("/pagos", payments.Store).Name("payments.store")
 	app.Post("/pagos/vista-previa", paymentpreviews.Store).Name("payments.preview")
+	app.Get("/pagos/{pago}", payments.Show).Name("payments.show")
 	app.Get("/pagos/{pago}/editar", payments.Edit).Name("payments.edit")
 	app.Put("/pagos/{pago}", payments.Update).Name("payments.update")
 	app.Delete("/pagos/{pago}", payments.Destroy).Name("payments.destroy")
 	app.Post("/pagos/{pago}/pausa", paymentpauses.Store)
 	app.Delete("/pagos/{pago}/pausa", paymentpauses.Destroy)
 	app.Post("/pagos/{pago}/fin", paymentends.Store)
+	app.Post("/pagos/{pago}/cobros/adelantado", paymentcharges.Advance)
+	app.Post("/pagos/{pago}/cobros/{cobro}/pagado", paymentcharges.Pay)
+	app.Post("/pagos/{pago}/cobros/{cobro}/omitido", paymentcharges.Omit)
+	app.Delete("/pagos/{pago}/cobros/{cobro}/estado", paymentcharges.Undo)
 	app.Get("/ajustes", settings.Show).Name("settings")
 	app.Post("/salir", sessions.Destroy)
 	app.Post("/ajustes/passkeys/opciones", passkeys.Options)
