@@ -70,5 +70,5 @@ npm run test:e2e
 - Go idiomático, claro y directo. Nombres del dominio, funciones chicas y estructura plana; sin capas especulativas. Comentarios solo para explicar un *por qué* no obvio.
 - Tests de features HTTP con `tests.New(t)` y fakes de subsistemas; testeá comportamiento de la app, no el framework. En tests de DB usá `laraveltest.RefreshDatabase` (ya activo en `tests/tests.go`).
 - Frontend con Inertia v3, React, TypeScript y Tailwind v4 (`@theme` en `resources/css/app.css`, sin `tailwind.config.js`). Props tipadas y `<Link>` de Inertia para navegación interna.
-- Playwright apunta a `http://127.0.0.1:8000` y levanta la app con `go run .`; necesita `.env`, base migrada y `npm run build` hechos.
+- Playwright apunta a `http://localhost:8000` (el mismo origen que `APP_URL`, necesario para passkeys) y levanta la app con `go run .`; necesita `.env`, base migrada y `npm run build` hechos.
 - Cargá la skill correspondiente de `.agents/skills/` cuando toques áreas específicas (modelos, validación, auth, colas, testing, Inertia).

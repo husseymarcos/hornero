@@ -9,14 +9,13 @@ import (
 )
 
 type User struct {
-	ID              int64      `json:"id"`
-	Name            string     `json:"name"`
-	Email           string     `json:"email"`
-	EmailVerifiedAt *time.Time `json:"email_verified_at"`
-	Password        string     `json:"-"`
-	RememberToken   *string    `json:"-"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	ID               int64     `json:"id"`
+	Name             string    `json:"name"`
+	RememberToken    *string   `json:"-"`
+	WebAuthnHandle   string    `json:"-" db:"webauthn_handle"`
+	RecoveryCodeHash *string   `json:"-"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
 }
 
 var _ auth.Authenticatable = User{}
@@ -26,7 +25,7 @@ func (u User) AuthIdentifier() string {
 }
 
 func (u User) AuthPassword() string {
-	return u.Password
+	return ""
 }
 
 func (u User) AuthRememberToken() string {

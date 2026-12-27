@@ -3,13 +3,15 @@ package feature_test
 import (
 	"testing"
 
+	"app/database/factories"
 	"app/tests"
 )
 
 func TestTheHomePageRendersWithBrandIcons(t *testing.T) {
 	client := tests.New(t)
+	owner := client.Create(factories.User)
 
-	client.Get("/").
+	client.ActingAs(&owner).Get("/").
 		AssertOK().
 		AssertSee(`<html lang="es-AR">`).
 		AssertSee(`viewport-fit=cover`).
@@ -23,8 +25,9 @@ func TestTheHomePageRendersWithBrandIcons(t *testing.T) {
 
 func TestTheAddPageRenders(t *testing.T) {
 	client := tests.New(t)
+	owner := client.Create(factories.User)
 
-	client.Get("/agregar").
+	client.ActingAs(&owner).Get("/agregar").
 		AssertOK().
 		AssertInertia("Add").
 		AssertTitle("Agregar · Hornero")
@@ -32,11 +35,32 @@ func TestTheAddPageRenders(t *testing.T) {
 
 func TestTheSettingsPageRenders(t *testing.T) {
 	client := tests.New(t)
+	owner := client.Create(factories.User)
 
-	client.Get("/ajustes").
+	client.ActingAs(&owner).Get("/ajustes").
 		AssertOK().
 		AssertInertia("Settings").
-		AssertTitle("Ajustes · Hornero")
+		AssertTitle("Ajustes · Hornero").
+		AssertProp("passkeys", []any{}).
+		AssertProp("hasRecoveryCode", false)
+}
+
+func TestTheLoginPageIsPublic(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/entrar").
+		AssertOK().
+		AssertInertia("Login").
+		AssertTitle("Entrar · Hornero")
+}
+
+func TestPrivatePagesRedirectGuestsToLogin(t *testing.T) {
+	client := tests.New(t)
+
+	for _, path := range []string{"/", "/agregar", "/ajustes"} {
+		client.Get(path).AssertRedirect("/entrar")
+	}
+	client.Post("/salir", nil).AssertRedirect("/entrar")
 }
 
 func TestTheHealthCheckRespondsOK(t *testing.T) {

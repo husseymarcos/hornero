@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"net/http"
 	"time"
 
 	laravel "go.laravel.com"
@@ -13,12 +14,14 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/access"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
 	"app/jobs"
 	"app/listeners"
+	"app/logging"
 	"app/models"
 	"app/resources"
 	"app/routes"
@@ -27,21 +30,23 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Configure: configure,
 		Routes: laravel.Routes{
-			Web:      routes.Web,
-			API:      routes.API,
-			Channels: routes.Channels,
-			Health:   "/up",
+			Web:    routes.Web,
+			Health: "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(auth.Session[models.User]{RememberFor: access.SessionLifetime})
 
 			m.Web.Append(inertia.Middleware{
-				Share:     share,
-				ErrorPage: "Error",
+				Share:          share,
+				ErrorPage:      "Error",
+				EncryptHistory: true,
 			})
 		},
 		Views: resources.Views,
+
+		LogHandler: logging.Redact,
 
 		HTTP: func(client *httpclient.Client) *httpclient.Client {
 			return client.Timeout(10 * time.Second).TotalTimeout(10 * time.Second)
@@ -73,9 +78,26 @@ func Options() laravel.Options {
 	}
 }
 
+func configure(cfg *config.Config, _ *config.Env) {
+	for name, disk := range cfg.Filesystems.Disks {
+		if local, ok := disk.(config.LocalDisk); ok {
+			local.Mount = ""
+			cfg.Filesystems.Disks[name] = local
+		}
+	}
+	cfg.Session.Lifetime = access.SessionLifetime
+	cfg.Session.ExpireOnClose = false
+	cfg.Session.HTTPOnly = true
+	cfg.Session.SameSite = http.SameSiteLaxMode
+	if cfg.App.Env == config.Production {
+		cfg.Session.Secure = config.SecureAlways
+	}
+}
+
 func share(r *web.Request) (inertia.Props, error) {
 	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
+		"name":      config.From(r).App.Name,
+		"status":    r.Session().Get("status"),
+		"auth.user": models.CurrentUser(r),
 	}, nil
 }
