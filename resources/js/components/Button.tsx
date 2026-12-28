@@ -1,6 +1,8 @@
 import { Link } from '@inertiajs/react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
+import styles from './Button.module.css';
+
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 export type ButtonSize = 'md' | 'lg';
 
@@ -10,13 +12,15 @@ interface StyleOptions {
     className?: string;
 }
 
-const base =
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta disabled:cursor-not-allowed disabled:opacity-50';
+const base = [
+    styles.button,
+    'relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta disabled:cursor-not-allowed disabled:opacity-45',
+].join(' ');
 
 const variants: Record<ButtonVariant, string> = {
-    primary: 'border-2 border-tinta bg-acento text-tinta hover:bg-acento/90 active:bg-acento/80',
-    secondary: 'border-2 border-tinta bg-papel text-tinta hover:bg-tinta/5 active:bg-tinta/10',
-    danger: 'border-2 border-error bg-error text-white hover:bg-error/90 active:bg-error/80',
+    primary: [styles.primary, 'bg-acento text-tinta'].join(' '),
+    secondary: 'bg-tinta/[0.04] text-tinta hover:bg-tinta/[0.08] active:bg-tinta/[0.12]',
+    danger: 'bg-tinta text-papel hover:bg-tinta/90 active:bg-tinta/85',
 };
 
 const sizes: Record<ButtonSize, string> = {

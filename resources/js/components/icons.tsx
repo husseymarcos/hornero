@@ -23,38 +23,32 @@ function Icon({ children, ...props }: IconProps & { children: ReactNode }) {
 
 export function HomeIcon(props: IconProps) {
     return (
-        <Icon {...props}>
-            <path d="M3 10.5 12 3l9 7.5" />
-            <path d="M5 9.5V21h14V9.5" />
-            <path d="M9.5 21v-6h5v6" />
+        <Icon stroke="none" fill="currentColor" {...props}>
+            <path fillRule="evenodd" d="M2 10 12 2l10 8v11H14v-7h-4v7H2Z" />
         </Icon>
     );
 }
 
 export function PlusIcon(props: IconProps) {
     return (
-        <Icon {...props}>
-            <path d="M12 5v14" />
-            <path d="M5 12h14" />
+        <Icon stroke="none" fill="currentColor" {...props}>
+            <path fillRule="evenodd" d="M12 1a11 11 0 1 0 .01 0ZM11 6v5H6v2h5v5h2v-5h5v-2h-5V6Z" />
         </Icon>
     );
 }
 
 export function SettingsIcon(props: IconProps) {
     return (
-        <Icon {...props}>
-            <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.97 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.97a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.97 4.6h.08A1.7 1.7 0 0 0 10.08 3.04V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08c.14.61.67 1.04 1.3 1.03H21a2 2 0 1 1 0 4h-.09c-.63 0-1.16.43-1.3 1.03Z" />
+        <Icon stroke="none" fill="currentColor" {...props}>
+            <path fillRule="evenodd" d="M2 4h20v7H2Zm4 1.5a2 2 0 1 0 .01 0ZM2 13h20v7H2Zm16 1.5a2 2 0 1 0 .01 0Z" />
         </Icon>
     );
 }
 
 export function ReceiptIcon(props: IconProps) {
     return (
-        <Icon {...props}>
-            <path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1Z" />
-            <path d="M9 8h6" />
-            <path d="M9 12h6" />
+        <Icon stroke="none" fill="currentColor" {...props}>
+            <path fillRule="evenodd" d="M4 2h16v20l-4-2-4 2-4-2-4 2ZM8 7v2h8V7Zm0 5v2h6v-2Z" />
         </Icon>
     );
 }

@@ -39,6 +39,7 @@ export interface CalendarCharge {
     state_label: string;
     status: string;
     price: CalendarPrice;
+    logo?: ReactNode;
 }
 
 export interface PaymentCalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
@@ -83,7 +84,7 @@ function dominantState(charges: CalendarCharge[]): CalendarState {
 
 const Tile = ({ charge, className }: { charge: CalendarCharge; className?: string }) => (
     <span className={[styles.tile, className].filter(Boolean).join(' ')} aria-hidden="true">
-        {charge.name.trim().slice(0, 1).toUpperCase() || '•'}
+        {charge.logo ?? (charge.name.trim().slice(0, 1).toUpperCase() || '•')}
     </span>
 );
 
@@ -383,6 +384,9 @@ export function PaymentCalendar({
                 <SlotText
                     className={styles.total}
                     value={totalValue}
+                    duration={0.22}
+                    stagger={0.008}
+                    spins={0}
                     format={(value) => formatARS(value)}
                     announce={false}
                 />

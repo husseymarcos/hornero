@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/inertia"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -29,6 +30,14 @@ import (
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
+	if cfg.App.Env == config.Local || cfg.App.Env == config.Testing {
+		route.Get("/design-system", func(*web.Request) *web.Response { return inertia.Render("DesignSystem") })
+	}
+
+	route.Get("/landing", func(*web.Request) *web.Response {
+		return inertia.Render("Landing")
+	}).Name("landing")
+
 	route.Get("/manifest.webmanifest", pwa.Manifest)
 	route.Get("/sw.js", pwa.ServiceWorker)
 

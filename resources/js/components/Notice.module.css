@@ -1,0 +1,27 @@
+.bubble {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-tinta);
+    width: fit-content;
+    max-width: 100%;
+    border-radius: 23px 23px 23px 5px;
+    padding: 8px 14px 8px 9px;
+    background: #fffefa;
+    box-shadow:
+        0 1px 2px #30240d16,
+        0 5px 16px #30240d10;
+    animation: pop-message 0.22s ease-out;
+    transform-origin: bottom left;
+}
+.bubble[data-tone='success'] {
+    margin-left: auto;
+    border-radius: 23px 23px 5px 23px;
+    transform-origin: bottom right;
+}
+@keyframes pop-message {
+    from {
+        opacity: 0;
+        transform: translateY(4px) scale(0.96);
+    }
+}

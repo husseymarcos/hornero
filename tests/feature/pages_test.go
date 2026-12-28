@@ -68,3 +68,11 @@ func TestTheHealthCheckRespondsOK(t *testing.T) {
 
 	client.Get("/up").AssertOK()
 }
+
+func TestDesignSystem(t *testing.T) {
+	tests.New(t).Get("/design-system").AssertOK().AssertInertia("DesignSystem")
+}
+
+func TestTheLandingPageIsPublic(t *testing.T) {
+	tests.New(t).Get("/landing").AssertOK().AssertInertia("Landing")
+}

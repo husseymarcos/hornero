@@ -9,12 +9,11 @@ import {
     animate,
     motion,
     useMotionValue,
-    usePresence,
     useReducedMotion,
     useTransform,
     useVelocity,
 } from 'motion/react';
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties } from 'react';
 import styles from './slot-text.module.css';
 
@@ -96,14 +95,10 @@ interface ReelProps {
 
 function Reel({ char, order, entering, rising, duration, stagger, spins, reduced }: ReelProps) {
     const pos = useMotionValue(0);
-    const width = useMotionValue<number | 'auto'>('auto');
-    const sizer = useRef<HTMLSpanElement>(null);
-    const [isPresent, safeToRemove] = usePresence();
     const [reel, setReel] = useState(() => ({
         char,
         strip: entering && !reduced ? buildStrip('', char, spins, rising, char.charCodeAt(0) + order) : [char],
         from: 0,
-        grow: entering,
         time: duration + order * stagger,
     }));
 
@@ -124,7 +119,6 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
                       char.charCodeAt(0) * 31 + visible.charCodeAt(0) * 7 + order + reel.strip.length,
                   ),
             from: reduced ? 0 : current - index,
-            grow: false,
             time: duration + order * stagger,
         });
     }
@@ -137,42 +131,27 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
     const y = useTransform(pos, (value) => `translate3d(0, ${(-value * CELL).toFixed(4)}em, 0)`);
 
     useLayoutEffect(() => {
-        const measured = sizer.current?.getBoundingClientRect().width ?? 0;
         const last = reel.strip.length - 1;
         if (reduced) {
             pos.jump(last);
-            width.jump(measured);
             return;
         }
         pos.jump(reel.from);
         const spin = animate(pos, last, { duration: last === 0 ? 0.2 : reel.time, ease: [...LANDING] });
-        if (reel.grow) width.jump(0);
-        if (width.get() === 'auto') {
-            width.jump(measured);
-            return () => spin.stop();
-        }
-        const size = animate(width, measured, { type: 'spring', visualDuration: Math.min(reel.time, 0.6), bounce: 0 });
-        return () => {
-            spin.stop();
-            size.stop();
-        };
-    }, [reel, pos, width, reduced]);
+        return () => spin.stop();
+    }, [reel, pos, reduced]);
 
-    useLayoutEffect(() => {
-        if (isPresent) return;
-        if (reduced) {
-            safeToRemove();
-            return;
-        }
-        const exit = animate(width, 0, { type: 'spring', visualDuration: 0.35, bounce: 0, onComplete: safeToRemove });
-        return () => exit.stop();
-    }, [isPresent, safeToRemove, width, reduced]);
-
+    // Keep the resting width intrinsic even if styles or fonts arrive after mount.
+    const closed = { gridTemplateColumns: '0fr', opacity: 0 };
     return (
-        <motion.span className={styles.slot} style={{ width }} data-exiting={isPresent ? undefined : ''}>
-            <span ref={sizer} className={styles.sizer}>
-                {char === ' ' ? '\u00a0' : char}
-            </span>
+        <motion.span
+            className={styles.slot}
+            initial={closed}
+            animate={{ gridTemplateColumns: '1fr', opacity: 1 }}
+            exit={closed}
+            transition={{ duration: reduced ? 0 : 0.18, ease: 'easeOut' }}
+        >
+            <span className={styles.sizer}>{char === ' ' ? '\u00a0' : char}</span>
             <span className={styles.window}>
                 <motion.span className={styles.strip} style={{ transform: y, filter: blur }}>
                     {reel.strip.map((cell, i) => (
