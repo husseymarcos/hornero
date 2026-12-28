@@ -1,0 +1,57 @@
+.talon {
+    --rule: #1b1a1626;
+    --sheet: #fffefa;
+    position: relative;
+    background:
+        radial-gradient(circle at 8px 0, var(--color-papel) 3px, transparent 3.5px) 0 0 / 16px 8px repeat-x,
+        var(--sheet);
+    border-radius: 6px;
+    box-shadow:
+        0 1px 2px #23190921,
+        0 8px 22px #2319090d,
+        0 4px 0 -1px #f4f2eb,
+        0 5px 1px -1px #23190926;
+}
+
+.stubCode {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-tinta-suave);
+}
+
+.talon :is(input:not([type='checkbox']), select) {
+    border-width: 0 0 1px 0;
+    border-radius: 0;
+    background-color: transparent;
+    padding-left: 0;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.talon :is(input:not([type='checkbox']), select):not([aria-invalid='true']) {
+    border-bottom-color: var(--rule);
+}
+
+.talon :is(input:not([type='checkbox']), select):focus,
+.talon :is(input:not([type='checkbox']), select):focus-visible {
+    outline: none;
+    border-bottom-color: var(--color-tinta);
+    box-shadow: 0 2px var(--color-acento);
+}
+
+.preview {
+    border-top: 1px dashed var(--rule);
+    border-bottom: 1px dashed var(--rule);
+    background-color: color-mix(in srgb, var(--color-acento) 14%, transparent);
+}
+
+.details {
+    border-top: 1px solid var(--rule);
+}
+
+.checkbox {
+    border-bottom: 1px solid var(--rule);
+}

@@ -1,0 +1,251 @@
+.page {
+    min-height: 100dvh;
+    background-color: var(--color-papel);
+    color: var(--color-tinta);
+}
+
+.inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 20px 18px 64px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.hero {
+    max-width: 660px;
+    margin: 36px auto 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    animation: rise 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.stageFrame {
+    max-width: 540px;
+    margin: 28px auto 0;
+    padding: 20px 16px 24px;
+    background: #fffefa;
+    border-radius: 24px;
+    box-shadow:
+        0 1px 2px #23190914,
+        0 14px 36px #2319090c;
+    animation: rise 260ms cubic-bezier(0.23, 1, 0.32, 1) 40ms both;
+}
+
+.filterRow {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.filterChip {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #1b1a160c;
+    color: var(--color-tinta);
+    cursor: pointer;
+    transition:
+        background-color 150ms ease-out,
+        transform 150ms ease-out;
+}
+
+.filterChip:active {
+    transform: scale(0.97);
+}
+
+.filterChip[aria-pressed='true'] {
+    background: var(--color-acento);
+}
+
+.stageHint {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--color-tinta-suave);
+}
+
+/* Section 2: Interactive Pesos vs Dólares comparator */
+.section {
+    margin-top: 72px;
+}
+
+.sectionHead {
+    max-width: 600px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.compareCard {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 26px;
+    background:
+        radial-gradient(circle at 8px 0, var(--color-papel) 3px, transparent 3.5px) 0 0 / 16px 8px repeat-x,
+        #fffefa;
+    border-radius: 8px;
+    box-shadow:
+        0 1px 2px #23190921,
+        0 10px 28px #2319090d,
+        0 4px 0 -1px #f4f2eb,
+        0 5px 1px -1px #23190926;
+}
+
+.compareGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.compareCol {
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--color-papel);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.compareColBest {
+    background: color-mix(in srgb, var(--color-acento) 26%, var(--color-papel));
+    box-shadow: inset 0 0 0 1.5px var(--color-tinta);
+}
+
+.compareRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--color-tinta-suave);
+}
+
+.savingsBar {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed #1b1a1626;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Section 3: 3 Hornero principles */
+.principlesGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.principleCard {
+    background: #fffefa;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 1px 2px #23190914;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.principleTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.principleIcon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--color-acento);
+    display: grid;
+    place-items: center;
+}
+
+/* Section 4: Yellow closing CTA band */
+.ctaBand {
+    margin-top: 72px;
+    background: var(--color-acento);
+    border-radius: 28px;
+    padding: 40px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+}
+
+.footer {
+    margin-top: 48px;
+    padding-top: 22px;
+    border-top: 1px solid #1b1a161c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--color-tinta-suave);
+}
+
+@media (max-width: 800px) {
+    .hero {
+        margin-top: 24px;
+        text-align: left;
+        align-items: flex-start;
+    }
+
+    .stageFrame {
+        padding: 16px 12px 20px;
+        border-radius: 20px;
+    }
+
+    .filterRow {
+        justify-content: flex-start;
+    }
+
+    .section {
+        margin-top: 52px;
+    }
+
+    .sectionHead {
+        text-align: left;
+        margin-bottom: 20px;
+    }
+
+    .compareCard {
+        padding: 20px 16px;
+    }
+
+    .compareGrid,
+    .principlesGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .ctaBand {
+        margin-top: 52px;
+        padding: 28px 20px;
+        border-radius: 22px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}

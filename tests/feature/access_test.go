@@ -436,6 +436,8 @@ func TestAllRoutesArePrivateExceptThePublicAccessRoutes(t *testing.T) {
 	}
 	allowed := map[string]bool{
 		"/up":                          true,
+		"/design-system":               true,
+		"/landing":                     true,
 		"/manifest.webmanifest":        true,
 		"/sw.js":                       true,
 		"/entrar":                      true,

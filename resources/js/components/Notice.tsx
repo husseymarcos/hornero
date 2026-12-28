@@ -1,3 +1,4 @@
+import styles from './Notice.module.css';
 import type { ReactNode } from 'react';
 
 import { AlertTriangleIcon, CheckCircleIcon, InfoIcon, XCircleIcon } from './icons';
@@ -7,34 +8,24 @@ export type NoticeTone = 'info' | 'success' | 'warning' | 'error';
 interface ToneStyle {
     label: string;
     icon: typeof InfoIcon;
-    container: string;
-    iconClass: string;
 }
 
 const tones: Record<NoticeTone, ToneStyle> = {
     info: {
         label: 'Aviso',
         icon: InfoIcon,
-        container: 'border-tinta/30 bg-tinta/5',
-        iconClass: 'text-tinta',
     },
     success: {
         label: 'Listo',
         icon: CheckCircleIcon,
-        container: 'border-exito/40 bg-exito/10',
-        iconClass: 'text-exito',
     },
     warning: {
         label: 'Atención',
         icon: AlertTriangleIcon,
-        container: 'border-alerta/40 bg-alerta/10',
-        iconClass: 'text-alerta',
     },
     error: {
         label: 'Error',
         icon: XCircleIcon,
-        container: 'border-error/40 bg-error/10',
-        iconClass: 'text-error',
     },
 };
 
@@ -52,14 +43,13 @@ export default function Notice({ tone = 'info', title, children, className }: No
     return (
         <div
             role={tone === 'error' ? 'alert' : 'status'}
-            className={['flex items-start gap-3 rounded-xl border-2 px-3.5 py-3 text-tinta', style.container, className]
-                .filter(Boolean)
-                .join(' ')}
+            data-tone={tone}
+            className={[styles.bubble, className].filter(Boolean).join(' ')}
         >
-            <Icon className={['mt-0.5 size-5 shrink-0', style.iconClass].join(' ')} />
+            <Icon className="size-[30px] shrink-0 rounded-full bg-acento p-1.5" />
             <div className="min-w-0 text-sm">
-                <p className="font-semibold">{title ?? style.label}</p>
-                <div className="mt-0.5">{children}</div>
+                <span className={title == null ? 'sr-only' : 'font-semibold'}>{title ?? style.label}</span>
+                <div>{children}</div>
             </div>
         </div>
     );

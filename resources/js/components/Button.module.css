@@ -1,0 +1,27 @@
+.button {
+    transition:
+        transform 0.16s ease-out,
+        background-color 0.16s ease-out;
+}
+
+.button:not(:disabled):not([aria-disabled='true']):hover {
+    transform: translateY(-1px);
+}
+
+.button:not(:disabled):not([aria-disabled='true']):active {
+    transform: scale(0.97);
+}
+
+.primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, #fff9, transparent 75%);
+    transform: translateX(-110%);
+    pointer-events: none;
+}
+
+.primary:not(:disabled):not([aria-disabled='true']):is(:hover, :focus-visible, :active)::after {
+    transform: translateX(110%);
+    transition: transform 0.28s ease-out;
+}

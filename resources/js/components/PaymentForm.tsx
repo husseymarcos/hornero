@@ -5,6 +5,7 @@ import type { FormEvent } from 'react';
 import Button from './Button';
 import Field from './Field';
 import Notice from './Notice';
+import styles from './PaymentForm.module.css';
 import Select from './Select';
 import { AlertCircleIcon } from './icons';
 import { useOffline } from '../offline';
@@ -89,7 +90,7 @@ function Checkbox({
     onChange: (checked: boolean) => void;
 }) {
     return (
-        <label className="flex items-start gap-3 rounded-xl border-2 border-borde bg-papel px-3.5 py-3">
+        <label className={['flex cursor-pointer items-start gap-3 py-3', styles.checkbox].join(' ')}>
             <input
                 type="checkbox"
                 className="mt-0.5 size-5 shrink-0 accent-tinta"
@@ -229,10 +230,13 @@ export default function PaymentForm({
 
     return (
         <form
-            className="flex flex-col gap-4 rounded-2xl border-2 border-borde bg-papel p-4 sm:p-5"
+            className={[styles.talon, 'flex flex-col gap-5 px-5 pt-7 pb-6 sm:px-7 sm:pt-8 sm:pb-7'].join(' ')}
             onSubmit={handleSubmit}
             noValidate
         >
+            <p className={styles.stubCode}>
+                {paymentId ? `HORNERO / PAGO #${String(paymentId).padStart(3, '0')}` : 'HORNERO / NUEVO TALÓN'}
+            </p>
             <Field
                 label="Nombre"
                 name="nombre"
@@ -285,16 +289,18 @@ export default function PaymentForm({
             <section
                 aria-label="Precio final"
                 aria-live="polite"
-                className="flex flex-col gap-1.5 rounded-xl border-2 border-borde bg-acento/20 px-3.5 py-3"
+                className={[styles.preview, '-mx-5 flex flex-col gap-1.5 px-5 py-3.5 sm:-mx-7 sm:px-7'].join(' ')}
             >
                 <p className="text-sm font-semibold text-tinta-suave">Precio final</p>
                 {preview?.status === 'missing_quote' ? (
                     <p className="text-xl font-bold text-tinta">Sin cotización</p>
                 ) : preview?.status === 'ok' ? (
                     <div className="flex flex-wrap items-baseline gap-2">
-                        <p className="text-2xl font-bold text-tinta [overflow-wrap:anywhere]">{preview.total}</p>
+                        <p className="text-2xl font-bold tracking-tight text-tinta [overflow-wrap:anywhere]">
+                            {preview.total}
+                        </p>
                         {preview.estimated ? (
-                            <span className="rounded-full border border-tinta/40 bg-papel px-2 py-0.5 text-xs font-semibold text-tinta">
+                            <span className="rounded-full bg-tinta/8 px-2.5 py-0.5 text-xs font-semibold text-tinta">
                                 Estimado
                             </span>
                         ) : null}
@@ -307,8 +313,8 @@ export default function PaymentForm({
                 {previewLoading ? <p className="text-xs text-tinta-suave">Actualizando…</p> : null}
             </section>
 
-            <details className="group rounded-xl border-2 border-borde">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2.5 text-base font-semibold text-tinta">
+            <details className={['group pt-1', styles.details].join(' ')}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-base font-semibold text-tinta">
                     Más opciones
                     <span aria-hidden="true" className="text-sm text-tinta-suave group-open:hidden">
                         Abrir
@@ -317,7 +323,7 @@ export default function PaymentForm({
                         Cerrar
                     </span>
                 </summary>
-                <div className="flex flex-col gap-4 border-t-2 border-borde p-3.5">
+                <div className="flex flex-col gap-4 pt-3">
                     <Select
                         label="Frecuencia"
                         name="frecuencia"

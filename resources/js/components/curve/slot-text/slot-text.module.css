@@ -16,16 +16,18 @@
     align-items: flex-start;
 }
 
-/* Each slot holds one character. Its width follows the character on a spring, so the word never resizes in one frame. */
 .slot {
     position: relative;
-    display: inline-block;
+    display: inline-grid;
+    grid-template-columns: 1fr;
     height: 1.15em;
     flex: none;
-    overflow: visible;
+    overflow: hidden;
 }
 .sizer {
     display: inline-block;
+    min-width: 0;
+    overflow: hidden;
     visibility: hidden;
     white-space: pre;
     pointer-events: none;
