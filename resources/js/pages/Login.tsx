@@ -39,9 +39,9 @@ export default function Login() {
                 </header>
 
                 <div className="max-w-md space-y-2.5">
-                    <h1 className="text-4xl leading-[1.01] font-bold tracking-tight text-tinta sm:text-6xl">
+                    <p className="text-4xl leading-[1.01] font-bold tracking-tight text-tinta sm:text-6xl">
                         Tu mes, en orden.
-                    </h1>
+                    </p>
                     <p className="text-base text-tinta/80">
                         Vencimientos en pesos, impuestos argentinos y confirmación manual.
                     </p>
@@ -61,7 +61,7 @@ export default function Login() {
                             <p className="font-mono text-xs font-semibold tracking-widest text-tinta-suave uppercase">
                                 IDENTIFICACIÓN
                             </p>
-                            <h2 className="text-2xl font-bold tracking-tight text-tinta sm:text-3xl">Entrar</h2>
+                            <h1 className="text-2xl font-bold tracking-tight text-tinta sm:text-3xl">Entrar</h1>
                             <p className="text-base text-tinta-suave">
                                 Usá Face ID, Touch ID o tu llave de seguridad. No hay contraseña.
                             </p>

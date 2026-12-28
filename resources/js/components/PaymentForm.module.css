@@ -35,11 +35,19 @@
     border-bottom-color: var(--rule);
 }
 
+.talon :is(input:not([type='checkbox']), select):focus:not(:focus-visible) {
+    outline: none;
+}
+
 .talon :is(input:not([type='checkbox']), select):focus,
 .talon :is(input:not([type='checkbox']), select):focus-visible {
-    outline: none;
     border-bottom-color: var(--color-tinta);
     box-shadow: 0 2px var(--color-acento);
+}
+
+.talon :is(input:not([type='checkbox']), select):focus-visible {
+    outline: 2px solid var(--color-tinta);
+    outline-offset: 2px;
 }
 
 .preview {
