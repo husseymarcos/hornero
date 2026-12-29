@@ -179,7 +179,9 @@ async function handlePageRequest(request) {
     if (response.status === 401 || isAccessPath(finalPath) || isAccessPath(path)) {
         await clearPersonal();
     }
-    if (personal && response.redirected && finalPath !== path) {
+    if (response.redirected && finalPath !== path) {
+        // Chromium fails a navigation whose respondWith response was itself
+        // redirected (ERR_FAILED), so answer with a redirect instead.
         return Response.redirect(finalUrl.href, 302);
     }
     if (personal && response.ok) {
