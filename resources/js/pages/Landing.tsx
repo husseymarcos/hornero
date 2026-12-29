@@ -401,7 +401,10 @@ export default function Landing() {
                     </div>
                 </section>
 
-                <section className={styles.stageFrame} aria-label="Calendario interactivo de ejemplo">
+                <section className={styles.stageFrame} aria-labelledby="calendario-ejemplo-titulo">
+                    <h2 id="calendario-ejemplo-titulo" className="sr-only">
+                        Calendario de ejemplo
+                    </h2>
                     <div className={styles.filterRow} role="group" aria-label="Filtrar suscripciones de ejemplo">
                         {(
                             [

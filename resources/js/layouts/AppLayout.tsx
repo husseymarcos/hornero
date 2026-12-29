@@ -15,7 +15,7 @@ const items = [
 ] as const;
 
 interface AppLayoutProps {
-    active: Section;
+    active?: Section;
     children: ReactNode;
 }
 
@@ -46,7 +46,8 @@ export default function AppLayout({ active, children }: AppLayoutProps) {
 
             <main
                 id="contenido"
-                className="mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8"
+                tabIndex={-1}
+                className="mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] focus:outline-none sm:px-6 sm:pt-8"
             >
                 <OfflineBanner />
                 {children}

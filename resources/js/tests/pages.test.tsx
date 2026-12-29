@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import PaymentForm from '../components/PaymentForm';
 import Add from '../pages/Add';
 import EditPayment from '../pages/EditPayment';
+import ErrorPage from '../pages/Error';
 import Home from '../pages/Home';
 import Invitation from '../pages/Invitation';
 import Login from '../pages/Login';
@@ -449,6 +450,82 @@ describe('páginas', () => {
         expect(html).toContain('Recuperar acceso');
         expect(html).toContain('Código de recuperación');
         expect(html).toContain('Continuar');
+    });
+
+    it('Pagos, detalle y edición no marcan ninguna sección del menú como actual', () => {
+        const pagos = renderToStaticMarkup(<Payments payments={[]} />);
+
+        expect(pagos).not.toContain('aria-current="page"');
+
+        const detalle = renderToStaticMarkup(
+            <PaymentDetail
+                payment={{
+                    id: 7,
+                    name: 'Streaming',
+                    amount: 'USD 10,00',
+                    amount_cents: 1000,
+                    currency: 'USD',
+                    next_date: '2026-12-27',
+                    next_state: 'due_today',
+                    next_state_label: 'Vence hoy',
+                    every_months: 1,
+                    frequency: 'Mensual',
+                    status: 'active',
+                    status_label: 'Activo',
+                    tax_type: 'exterior',
+                    variable_amount: false,
+                    shared: false,
+                    share_numerator: 1,
+                    share_denominator: 1,
+                    payment_method_name: '',
+                    payment_method_archived: false,
+                    is_local_usd: false,
+                    trial_end_date: '',
+                    end_date: '',
+                    card_due_date: '',
+                }}
+            />,
+        );
+
+        expect(detalle).not.toContain('aria-current="page"');
+
+        const editar = renderToStaticMarkup(
+            <EditPayment
+                payment={{
+                    id: 7,
+                    nombre: 'Alquiler',
+                    monto: '600.000',
+                    moneda: 'ARS',
+                    proxima_fecha: '2027-01-10',
+                    frecuencia: '1',
+                    medio: '',
+                    tipo_impuesto: 'local',
+                    variable: false,
+                    fin_prueba: '',
+                    fecha_fin: '',
+                    partes: '1',
+                    propias: '1',
+                    acepta_tarjeta_global: false,
+                    cobra_iva_tarjeta_global: false,
+                }}
+                today="2026-12-27"
+            />,
+        );
+
+        expect(editar).not.toContain('aria-current="page"');
+    });
+
+    it('El contenido principal se puede enfocar desde el enlace de salto', () => {
+        const html = renderToStaticMarkup(<Home />);
+
+        expect(html).toContain('id="contenido" tabindex="-1"');
+    });
+
+    it('El error 404 se muestra en español', () => {
+        const html = renderToStaticMarkup(<ErrorPage error={{ status: 404, message: 'Not Found' }} />);
+
+        expect(html).toContain('Esta página no existe');
+        expect(html).not.toContain('Not Found');
     });
 
     it('Nueva passkey muestra el código nuevo o el aviso de que ya se mostró', () => {

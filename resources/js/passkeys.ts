@@ -135,6 +135,11 @@ function explainError(error: unknown): Error {
         if (error.name === 'NotAllowedError') {
             return new Error('Se canceló o no se pudo usar la passkey.');
         }
+        if (error.name === 'InvalidStateError' || error.name === 'NotSupportedError') {
+            return new Error(
+                'Este navegador no pudo usar una passkey en este dispositivo. Probá con Face ID, Touch ID o una llave de seguridad.',
+            );
+        }
         return error;
     }
     return new Error('No se pudo completar la operación.');

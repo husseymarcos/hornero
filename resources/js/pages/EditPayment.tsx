@@ -40,7 +40,7 @@ export default function EditPayment({
     }
 
     return (
-        <AppLayout active="agregar">
+        <AppLayout>
             <div className="flex flex-col gap-6">
                 <header className="flex flex-col gap-1">
                     <Link href="/pagos" className="text-sm font-semibold text-tinta-suave underline">

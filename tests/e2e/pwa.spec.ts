@@ -92,6 +92,16 @@ test.describe('PWA sin conexión', () => {
         await expect(page.getByText(name)).toHaveCount(0);
     });
 
+    test('con el SW activo, una ruta privada sin sesión redirige a Entrar', async ({ page }) => {
+        await page.goto('/entrar');
+        await waitForServiceWorker(page);
+
+        await page.goto('/pagos');
+
+        await expect(page).toHaveURL(/\/entrar$/);
+        await expect(page.getByRole('heading', { name: 'Entrar', level: 1 })).toBeVisible();
+    });
+
     test('sin conexión no se puede confirmar un pago', async ({ page, context }) => {
         await signInWithInvite(page);
         const name = `Por confirmar ${Date.now().toString(36)}`;

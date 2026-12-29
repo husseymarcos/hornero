@@ -120,7 +120,7 @@ export default function Payments({ payments = [], pendingCharges = [], status = 
     }
 
     return (
-        <AppLayout active="ajustes">
+        <AppLayout>
             <div className="flex flex-col gap-6">
                 <header className="flex flex-col gap-1">
                     <p className="text-sm font-semibold tracking-wide text-tinta-suave uppercase">Tus pagos fijos</p>

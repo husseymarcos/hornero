@@ -172,7 +172,7 @@ function PriceSummary({ price, showBreakdown = true }: { price: PriceView; showB
                 </div>
             )}
             {showBreakdown && price.status === 'ok' ? (
-                <dl className="grid grid-cols-1 gap-1 text-sm text-tinta-suave sm:grid-cols-2">
+                <dl className="grid grid-cols-1 gap-1 text-sm text-tinta-suave">
                     <div className="flex justify-between gap-2">
                         <dt>Base</dt>
                         <dd>{price.base}</dd>
@@ -576,7 +576,7 @@ export default function PaymentDetail({
     const { offline } = useOffline();
 
     return (
-        <AppLayout active="inicio">
+        <AppLayout>
             <div className="flex flex-col gap-6">
                 <header className="flex flex-col gap-1">
                     <Link href="/pagos" className="text-sm font-semibold text-tinta-suave underline">
